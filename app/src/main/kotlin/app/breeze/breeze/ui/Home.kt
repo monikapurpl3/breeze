@@ -174,6 +174,13 @@ private fun Ways() {
     IconButton({ way.to("settings") }) { Icon(Icons.Rounded.Settings, stringResource(R.string.settings_title)) }
 }
 
+/** Somebody came here by a widget, for its unit. */
+@Composable
+private fun Wanted(go: suspend (String) -> Unit) {
+    val wanted by Breeze.wanted.collectAsState()
+    LaunchedEffect(wanted) { wanted?.let { go(it); Breeze.wanted.value = null } }
+}
+
 @Composable
 private fun Pager(screen: Screen, low: Boolean, page: @Composable (Card) -> Unit) {
     val haptics = LocalHaptics.current
@@ -183,6 +190,7 @@ private fun Pager(screen: Screen, low: Boolean, page: @Composable (Card) -> Unit
     LaunchedEffect(pager) {
         snapshotFlow { pager.settledPage }.distinctUntilChanged().drop(1).collect { ids.getOrNull(it)?.let { id -> Breeze.act("seen", "unit" to id) } }
     }
+    Wanted { id -> pager.scrollToPage(units.indexOfFirst { it.id == id }.coerceAtLeast(0)) }
     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.distinctUntilChanged().drop(1).collect { haptics.tick() } }
     Column(Modifier.fillMaxSize()) {
         HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = 1, key = { units[it].id }) { page(units[it]) }
@@ -200,6 +208,7 @@ private fun Beside(screen: Screen, wide: Dp, page: @Composable (Card) -> Unit) {
     val units = screen.units
     var chosen by rememberSaveable { mutableStateOf(screen.seen) }
     val now = units.find { it.id == chosen } ?: units.first()
+    Wanted { chosen = it }
     val fold = rememberFold()
     Row(Modifier.fillMaxSize()) {
         Column(Modifier.width(fold?.first ?: wide).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp).selectableGroup(), Arrangement.spacedBy(6.dp)) {

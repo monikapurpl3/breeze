@@ -70,6 +70,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.breeze.breeze.Note
 import app.breeze.breeze.R
@@ -155,7 +156,8 @@ fun Heading(text: String, modifier: Modifier = Modifier, more: String? = null) =
 @Composable
 fun Section(title: String? = null, more: String? = null, inside: PaddingValues = PaddingValues(18.dp), content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(inside), Arrangement.spacedBy(12.dp)) {
-        if (title != null) Heading(title, more = more)
+        // Where the lines go to the edges, only the heading has to be moved in.
+        if (title != null) Heading(title, Modifier.padding(horizontal = if (inside.calculateLeftPadding(LayoutDirection.Ltr) == 0.dp) 18.dp else 0.dp), more)
         content()
     }
 

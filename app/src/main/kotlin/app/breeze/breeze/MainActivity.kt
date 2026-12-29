@@ -1,6 +1,7 @@
 package app.breeze.breeze
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.net.ConnectivityManager
@@ -63,9 +64,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) want(intent)
         setContent {
             val screen by Breeze.screen.collectAsState()
             val way = rememberWay()
+            val wanted by Breeze.wanted.collectAsState()
+            LaunchedEffect(wanted) { if (wanted != null) way.home() }
             BreezeTheme(screen.likes) {
                 Outside(screen.likes)
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -96,6 +100,13 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        want(intent)
+    }
+
+    private fun want(i: Intent) { i.getStringExtra("unit")?.let { Breeze.wanted.value = it } }
 
     /** What is not ours to draw, but should go with it: the bars, and what the next start begins with. */
     @Composable

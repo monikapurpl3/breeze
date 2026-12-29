@@ -67,6 +67,8 @@ dependencies {
     implementation("com.materialkolor:material-kolor:5.0.1")
     // Only to know where a phone folds.
     implementation("androidx.window:window:1.5.1")
+    implementation("androidx.car.app:app:1.7.0")
+    implementation("androidx.car.app:app-projected:1.7.0")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 }
 

@@ -1,6 +1,6 @@
 [package]
 name = "breeze-android"
-version = "3.0.0-alpha.0"
+version = "3.0.0-alpha.1"
 description = "The bridge between Breeze's core and Android"
 edition = "2024"
 license = "AGPL-3.0-or-later"

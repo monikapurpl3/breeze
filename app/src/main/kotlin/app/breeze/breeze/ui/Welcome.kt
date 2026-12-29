@@ -152,7 +152,7 @@ fun PairingPage(screen: Screen) {
                 Text(stringResource(R.string.pairing_expires_in, left), color = scheme.onSurfaceVariant)
             }
         }
-        if (code.code.isNotEmpty()) Text(stringResource(R.string.app_approve_how, "breeze-core approve ${code.code}"), color = scheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (code.code.isNotEmpty()) Text(stringResource(if (code.old) R.string.app_approve_old else R.string.app_approve_how, "breeze-core approve ${code.code}"), color = scheme.onSurfaceVariant, textAlign = TextAlign.Center)
         TextButton({ Breeze.act("leave") }) { Text(stringResource(R.string.pairing_change_server)) }
     }
 }

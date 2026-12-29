@@ -43,16 +43,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -127,9 +131,17 @@ fun rememberNotes(note: Note?): SnackbarHostState {
         said = n.n
         if (n.bad) haptics.failure()
         snack.currentSnackbarData?.dismiss()
-        snack.showSnackbar(n.text, duration = if (n.bad) SnackbarDuration.Long else SnackbarDuration.Short)
+        snack.showSnackbar(n.text, withDismissAction = true, duration = if (n.bad) SnackbarDuration.Long else SnackbarDuration.Short)
     }
     return snack
+}
+
+/** It lies over what is at the bottom, so it can be wiped away, to either side, or closed. */
+@Composable
+fun Notes(snack: SnackbarHostState) = SnackbarHost(snack) { note ->
+    key(note) {
+        SwipeToDismissBox(rememberSwipeToDismissBoxState(), {}, onDismiss = { note.dismiss() }) { Snackbar(note, shape = RoundedCornerShape(22.dp)) }
+    }
 }
 
 /** A page with a title and a way back, as long as it needs to be. */
@@ -139,7 +151,7 @@ fun Page(title: String, screen: Screen, actions: @Composable RowScope.() -> Unit
     val snack = rememberNotes(screen.note)
     Scaffold(topBar = {
         TopAppBar({ Text(title, maxLines = 1) }, navigationIcon = { IconButton(way::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.app_back)) } }, actions = actions)
-    }, floatingActionButton = button, snackbarHost = { SnackbarHost(snack) }) { edges ->
+    }, floatingActionButton = button, snackbarHost = { Notes(snack) }) { edges ->
         Box(Modifier.fillMaxSize().padding(edges), Alignment.TopCenter) {
             Column(Modifier.widthIn(max = 640.dp).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp), Arrangement.spacedBy(12.dp), content = content)
         }

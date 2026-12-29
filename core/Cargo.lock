@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "breeze-android"
-version = "3.0.0-alpha.0"
+version = "3.0.0-alpha.1"
 dependencies = [
  "breeze-app",
  "jni",
@@ -70,7 +70,7 @@ dependencies = [
 
 [[package]]
 name = "breeze-app"
-version = "3.0.0-alpha.0"
+version = "3.0.0-alpha.1"
 dependencies = [
  "base64",
  "breeze-api",

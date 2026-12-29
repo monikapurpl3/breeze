@@ -52,7 +52,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -108,7 +107,7 @@ fun Home(screen: Screen) {
         // Held sideways, a phone has no height to spare for a title: its
         // buttons are beside the dots then.
         topBar = { if (!low) TopAppBar({ Title(screen) }, actions = { Ways() }) },
-        snackbarHost = { SnackbarHost(snack) },
+        snackbarHost = { Notes(snack) },
     ) { edges ->
         Column(Modifier.fillMaxSize().padding(edges)) {
             Lost(screen.lost)

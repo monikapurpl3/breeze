@@ -806,7 +806,7 @@
     <string name="json_empty">Rien ici : []</string>
     <string name="nerd_title">Geek</string>
     <string name="app_stranger">Le serveur n\'autorise plus ce téléphone. Appairez-le de nouveau.</string>
-    <string name="app_key_helper">Sur le serveur, breeze-core api-key l\'affiche.</string>
+    <string name="app_key_helper">Sur le serveur, breeze-core api-key l’affiche. Avant la version 5, c’est api_key dans config.json.</string>
     <string name="app_approve_how">Sur le serveur, lancez %1$s. Ou sur un appareil déjà autorisé : Réglages, puis « Autoriser un appareil ».</string>
     <string name="app_repair_body">Le téléphone reçoit un nouveau code. Sa connexion actuelle reste valable jusqu’à l’approbation de la nouvelle.</string>
     <string name="app_legalese">AGPL-3.0-or-later. Un client pour votre propre serveur Breeze Core. Ce téléphone se connecte avec des clés qui ne le quittent jamais.</string>
@@ -833,4 +833,5 @@
     <string name="app_wallpaper">Fond d’écran</string>
     <string name="app_latency_hint">Le temps de réponse du serveur, mesuré toutes les 15 secondes</string>
     <string name="app_reset_body">Couleurs, affichage, vibrations et faits sur les chats reviennent à leur état d’origine. Serveurs et connexions restent.</string>
+    <string name="app_approve_old">Sur le serveur, lancez %1$s.</string>
 </resources>

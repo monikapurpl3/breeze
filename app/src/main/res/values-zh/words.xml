@@ -781,7 +781,7 @@
     <string name="json_empty">这里什么都没有：[]</string>
     <string name="nerd_title">极客</string>
     <string name="app_stranger">服务器不再允许此手机访问，请重新配对。</string>
-    <string name="app_key_helper">在服务器上运行 breeze-core api-key 即可查看。</string>
+    <string name="app_key_helper">在服务器上运行 breeze-core api-key 即可查看。版本 5 之前为 config.json 中的 api_key。</string>
     <string name="app_approve_how">在服务器上运行 %1$s。或者在已配对的设备上：设置，然后“批准设备”。</string>
     <string name="app_repair_body">手机会获得一个新的配对码。在新登录获批之前，现有登录仍然有效。</string>
     <string name="app_legalese">AGPL-3.0-or-later。连接您自己的 Breeze Core 服务器的客户端。本手机使用从不离开本机的密钥登录。</string>
@@ -808,4 +808,5 @@
     <string name="app_wallpaper">壁纸</string>
     <string name="app_latency_hint">服务器的响应时间，每 15 秒测量一次</string>
     <string name="app_reset_body">颜色、显示、振动和猫咪趣闻将恢复为初始状态。服务器和登录信息保留。</string>
+    <string name="app_approve_old">在服务器上运行 %1$s。</string>
 </resources>

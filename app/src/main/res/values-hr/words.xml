@@ -831,7 +831,7 @@
     <string name="json_empty">Ovdje nema ničega: []</string>
     <string name="nerd_title">Štreber</string>
     <string name="app_stranger">Poslužitelj više ne pušta ovaj mobitel. Upari ga ponovno.</string>
-    <string name="app_key_helper">Na poslužitelju ga prikazuje breeze-core api-key.</string>
+    <string name="app_key_helper">Na poslužitelju ga prikazuje breeze-core api-key. Prije verzije 5 to je api_key u datoteci config.json.</string>
     <string name="app_approve_how">Na poslužitelju pokreni %1$s. Ili na uređaju koji je već uparen: Postavke, pa „Pusti uređaj”.</string>
     <string name="app_repair_body">Telefon dobiva novi kôd. Prijava koju sada ima vrijedi dok se nova ne odobri.</string>
     <string name="app_legalese">AGPL-3.0-or-later. Klijent za vaš vlastiti poslužitelj Breeze Core. Ovaj se telefon prijavljuje ključevima koji ga nikad ne napuštaju.</string>
@@ -858,4 +858,5 @@
     <string name="app_wallpaper">Pozadina</string>
     <string name="app_latency_hint">Koliko dugo poslužitelj odgovara, mjereno svakih 15 sekundi</string>
     <string name="app_reset_body">Boje, prikaz, vibracija i činjenice o mačkama vraćaju se na početne. Poslužitelji i prijave ostaju.</string>
+    <string name="app_approve_old">Na poslužitelju pokreni %1$s.</string>
 </resources>

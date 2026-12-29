@@ -14,7 +14,7 @@ enum class Mode { AUTO, COOL, DRY, HEAT, FAN_ONLY, UNKNOWN }
 enum class Look { System, Light, Dark }
 
 @Immutable data class Welcome(val url: String = "", val label: String = "", val busy: Boolean = false, val error: String? = null, val adding: Boolean = false)
-@Immutable data class Code(val code: String, val seconds: Long)
+@Immutable data class Code(val code: String, val seconds: Long, val old: Boolean)
 @Immutable data class Note(val n: Long, val text: String, val bad: Boolean)
 @Immutable data class ServerRow(val id: String, val name: String, val url: String, val urls: List<String>, val label: String, val login: Int, val active: Boolean)
 @Immutable data class Likes(
@@ -91,7 +91,7 @@ fun readScreen(bytes: ByteArray): Screen {
     return Screen(
         when (o.getString("stage")) { "welcome" -> Stage.Welcome; "pairing" -> Stage.Pairing; "home" -> Stage.Home; else -> Stage.Starting },
         o.getJSONObject("welcome").let { Welcome(it.getString("url"), it.getString("label"), it.getBoolean("busy"), it.text("error"), it.getBoolean("adding")) },
-        o.one("code") { Code(it.getString("code"), it.getLong("seconds")) },
+        o.one("code") { Code(it.getString("code"), it.getLong("seconds"), it.getBoolean("old")) },
         o.getString("server"), o.getBoolean("stale"), o.text("lost"),
         o.getJSONArray("units").each(::card), o.text("seen"),
         o.one("note") { Note(it.getLong("n"), it.getString("text"), it.getBoolean("bad")) },

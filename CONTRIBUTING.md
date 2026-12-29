@@ -1,43 +1,54 @@
 # Contributing to Breeze
 
-Thanks for helping out! Breeze is the native **Android (Flutter)** client for a [Breeze Core](https://github.com/monikapurpl3/breeze-core) server.
+Thanks for helping. Breeze is two halves, and most changes belong in one of them:
 
-## Dev setup
+- **The screens**, here: Kotlin and Jetpack Compose.
+- **Everything behind them**: Rust, the crate
+  [`breeze-app`](https://github.com/monikapurpl3/breeze-core-native/tree/main/crates/breeze-app)
+  beside the server. What the app knows, does and says is decided there, and tested there
+  against the real server.
 
-Requires the **Flutter SDK** (3.44+) and, to build/run on device, the **Android SDK** (API 36) + a JDK 17/21.
+## Building it
+
+The Android SDK (platform 37.1), NDK 28.2, JDK 21, and Rust:
 
 ```bash
-flutter pub get
-flutter analyze          # must be clean
-flutter test             # unit tests
-flutter run              # on a connected device/emulator
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+cargo install cargo-ndk
+./gradlew -Pabis=x86_64 -Pquick assembleDebug     # for an emulator, soon
+./gradlew assembleRelease                         # as it is released
 ```
 
-You'll need a running Breeze Core server (real or a local dev instance) to log in and test against.
+To work on both halves at once, `core/Cargo.toml` says how to point it at a checkout of
+breeze-core-native. To try it without an air conditioner, there is
+[breeze-mock](https://github.com/monikapurpl3/breeze-mock).
 
-## Before you open a PR
+## Before you open a pull request
 
-- `flutter analyze` is **clean** (CI enforces it).
-- `flutter test` passes.
-- If you changed UI, sanity-check light **and** dark, and Material You dynamic colour on Android 12+.
-- Keep changes focused and describe what/why.
+- `./gradlew lintDebug` has nothing to say, and it builds.
+- Look at it in light, dark and AMOLED Black, with large text, and on something wide.
+- Listen to it with TalkBack. Every control says what it is and how it stands.
 
-## Conventions (please match these)
+## What to keep to
 
-- **All network calls go through `lib/src/api_client.dart`** — the single client that attaches the API key and either signs the request (Ed25519, via `device_signer.dart`) or attaches the bearer token, and enforces HTTPS. Don't call `http` directly elsewhere.
-- **Secrets** (key, Ed25519 private-key seed / bearer token) live only in `flutter_secure_storage` — never in plain prefs, logs, or the widget tree.
-- **Colours come from the Material You scheme** (`lib/src/theme.dart`) — no hard-coded brand colours; use `scheme.*` / `harmonizeWith`.
-- Preserve the server wire contract in `lib/src/models.dart` (snake_case JSON).
-- No new heavyweight dependencies without discussion; keep it building without a bundler/extra tooling.
+- **No logic in the screens.** They draw a `Screen` and say what somebody did. If a screen
+  has to decide something, it belongs in the core.
+- **No sentence in the Kotlin.** The words are in
+  [`breeze-words`](https://github.com/monikapurpl3/breeze-core-native/tree/main/crates/breeze-words),
+  in seven languages, and `res/values*/words.xml` is made from them.
+- **No colour that is not from the theme**, so that the wallpaper's fit.
+- **Nothing that talks to anybody but the server.**
+- A new dependency needs a reason, and `core/licences.py` run once more.
 
 ## Signing
 
-Release signing reads `android/key.properties` (git-ignored). Without it, release builds fall back to debug signing — fine for local testing. Never commit `key.properties` or a keystore.
+A release is signed with the key that `key.properties` names. That file and the key are
+never committed. Without them, the build is signed as a debug one.
 
 ## Security
 
-Report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
+Privately, please: [SECURITY.md](SECURITY.md).
 
 ## License
 
-By contributing you agree your contributions are licensed under **AGPL-3.0** ([LICENSE](LICENSE)).
+By contributing you agree that your work is licensed under [AGPL-3.0](LICENSE).

@@ -4,9 +4,9 @@
 
 **Your air conditioner, on your phone, without the cloud.**
 
-A native Flutter (Android) client for a
-[**Breeze Core**](https://github.com/monikapurpl3/breeze-core) server —
-self-hosted control for Midea air conditioners, over your own LAN.
+The Android app for a
+[**Breeze Core**](https://github.com/monikapurpl3/breeze-core-native) server:
+Midea air conditioners at home, over your own network.
 
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/monikapurpl3/breeze?label=release)](https://github.com/monikapurpl3/breeze/releases/latest)
@@ -16,44 +16,39 @@ self-hosted control for Midea air conditioners, over your own LAN.
 </div>
 
 <p align="center">
-  <img src="https://imlink.salataputarica.hr.eu.org/h/cgAwNDrxwfZFMUk9Yaa3DnDA4Dd7lYGJc3VKRP1K.png" alt="Breeze 2.6.1: the living room cooling in the dark theme (fan high, vertical flap, turbo), the bedroom heating in the light theme (fan low, both flaps, eco), the back room drying in AMOLED Black (fan auto, horizontal flap, a sleep timer), the timer sheet, and Settings" width="900">
+  <img src="docs/phone.png" alt="Breeze 3: the living room cooling in the dark theme, the bedroom heating in the light theme, the kitchen drying in AMOLED Black, the timers, and Settings" width="900">
 </p>
 
 ## Why
 
-The vendor app sends "make it 23°" to a datacentre and back, to reach a unit in
-the same room as you. Breeze asks a server on your own network instead.
+The vendor's app sends "make it 23°" to a datacentre and back, to reach a unit in
+the same room as you. Breeze asks a server in your own home.
 
-- **One unit per screen, swipe to switch.** Each unit fills the screen, tinted to
-  its mode. No menus, no dashboard to configure.
-- **It reacts immediately** — optimistic controls with haptics, and the server
-  *pushes* state over SSE, so the screen is right without waiting on a poll.
-- **Control it without opening it** — home-screen widgets with real buttons, and an
-  Android Auto screen that is one huge power button.
-- **Schedules that don't need your phone.** Favourites, schedules and temperature
-  curves run on the server and fire with the phone off.
-- **Two permissions, total:** internet and vibrate. No account, no analytics, no
-  ads, nothing to opt out of.
-- **It's quiet.** Beep is off unless you turn it on.
-- **Material You**, light/dark, °C/°F, and a real diagnostics screen when something
-  misbehaves.
+- **One room per screen, swipe to switch.** Everything a unit can do is on it, in
+  the colour of what it is doing.
+- **It opens with your rooms on it**, as they were last, and is up to date a moment
+  later. A tap shows at once, and the unit has done it in three quarters of a second.
+- **Everybody sees the same**, in the same moment: what somebody else changes, or a
+  program, shows on your screen too.
+- **A widget with real buttons**, for the times when even opening an app is too much.
+- **Programs that don't need your phone.** Favourites, schedules, temperature curves
+  and timers run on the server.
+- **Post-quantum logins.** Two private keys that never leave the phone, and nothing
+  secret that is ever sent.
+- **Quiet.** No beep unless you want one. No account, no analytics, no ads.
+- **Small.** 17 MB, and three permissions: the internet, whether there is a network,
+  and vibration.
+- **In seven languages**, light, dark or black, in your wallpaper's colours or your
+  own, °C or °F, and usable with TalkBack.
 
 ## Bigger screens
 
-On a tablet or an open foldable the rooms are listed beside the one you are
-controlling, and its controls grow into the space. A foldable bent like a book
-keeps the list and the room either side of the fold, and a phone on its side
-shows two columns. More in
-[the wiki](https://github.com/monikapurpl3/breeze/wiki/The-control-screen#bigger-screens).
+On a tablet or an open foldable the rooms are listed beside the one you are in. A
+foldable bent like a book keeps them on either side of the fold, and a phone on its
+side shows two columns.
 
 <p align="center">
-  <img src="https://imlink.salataputarica.hr.eu.org/h/Mf3BtaKt0Jlr6CnbIXl3A8QSuBOLu06DWWXAPGHs.png" alt="A tablet on its side, dark theme, the rooms listed beside the living room; an open foldable in AMOLED Black, the rooms beside the back room" width="800">
-</p>
-<p align="center">
-  <img src="https://imlink.salataputarica.hr.eu.org/h/rJ0pkQQlizDpD5nAKdU7YwNiySJ9lcY89zhAnbd4.png" alt="A tablet upright, light theme, the rooms beside the bedroom; a foldable bent like a book, the rooms on one side of the fold and the bedroom on the other" width="650">
-</p>
-<p align="center">
-  <img src="https://imlink.salataputarica.hr.eu.org/h/JWElgxIExmnthXzArvvhIRF2UU1dSm3wDUogGEhs.png" alt="A phone on its side: the temperature on the left, the controls beside it" width="640">
+  <img src="docs/tablet.png" alt="A tablet on its side: the rooms listed beside the kitchen, in AMOLED Black" width="700">
 </p>
 
 ## Install
@@ -66,17 +61,15 @@ Grab the APK from the
 adb install -r Breeze-<version>.apk
 ```
 
-…or copy it to the phone and open it. Android 7.0+.
+…or copy it to the phone and open it. Android 7 or newer. **Coming from Breeze 2**,
+install it over the old one: your servers, logins and settings stay.
 
-On first launch: enter the server address, its access key, and a device name — then
-an **admin approves the pairing code on the LAN**. That last step is the one people
-don't expect, and it's the point: each phone gets its own revocable credential
-instead of a shared password.
+The first time, it asks for the server's address and its API key, and shows a code.
+Somebody at home says yes to it, on the server or on a phone that is in already. So
+each phone has a login of its own, which can be taken back alone.
 
-> **It needs a [Breeze Core](https://github.com/monikapurpl3/breeze-core) server**
-> on your network — a Pi, NAS or old laptop is plenty. Control, pairing and
-> diagnostics work against any server version; **≥ 3.0.0** adds Ed25519 signing,
-> live updates, scan-to-add and per-command beep.
+> **It needs a [Breeze Core](https://github.com/monikapurpl3/breeze-core-native) server** in your home; a Raspberry Pi or an old
+> laptop is plenty. Breeze 3 is made for version 5, and works with 4.x too.
 
 ## Documentation
 
@@ -86,39 +79,38 @@ Everything lives in the **[wiki](https://github.com/monikapurpl3/breeze/wiki)**:
 |---|---|
 | [Installing it](https://github.com/monikapurpl3/breeze/wiki/Installing-Breeze) · [Version history](https://github.com/monikapurpl3/breeze/wiki/Version-history) | getting started, and what changed when |
 | [The control screen](https://github.com/monikapurpl3/breeze/wiki/The-control-screen) · [Programs](https://github.com/monikapurpl3/breeze/wiki/Programs) | using it day to day |
-| [Home-screen widgets](https://github.com/monikapurpl3/breeze/wiki/Home-screen-widgets) · [Android Auto](https://github.com/monikapurpl3/breeze/wiki/Android-Auto) | controlling it without opening it |
+| [Home-screen widgets](https://github.com/monikapurpl3/breeze/wiki/Home-screen-widgets) | controlling it without opening it |
 | [Diagnostics and the Nerd screen](https://github.com/monikapurpl3/breeze/wiki/Diagnostics-and-the-Nerd-screen) · [Multiple servers](https://github.com/monikapurpl3/breeze/wiki/Multiple-servers) | when something's off, and running more than one server |
-| [Security](https://github.com/monikapurpl3/breeze/wiki/Security) | how credentials are held, and how a 401 is handled |
+| [Security](https://github.com/monikapurpl3/breeze/wiki/Security) | what a login is, and where the keys are |
 | [Architecture](https://github.com/monikapurpl3/breeze/wiki/Architecture) · [Building and releasing](https://github.com/monikapurpl3/breeze/wiki/Building-and-releasing) | working on it |
-| [iOS (untested)](https://github.com/monikapurpl3/breeze/wiki/iOS) | an iOS build on the `ios` branch that has not been run on an iPhone yet |
+| [iOS](https://github.com/monikapurpl3/breeze/wiki/iOS) | what there is for an iPhone |
 
 ## Honest limits
 
-It needs a server somebody runs. **Android only** — other platforms get the
-server's web panel. Away from home you need a VPN or a proxy you've secured.
-Pairing takes an admin on the LAN. If the server is down, the app can't do
-anything (your remote still can). And the units must reach Wi-Fi through the
-vendor app once, first — Breeze can't onboard a factory-fresh unit.
+It needs a server that somebody runs. It is for **Android only**; everything else has
+the server's own web page. From outside your home it takes a VPN or a proxy you set up.
+If the server is down, the app can do nothing, and your remote still can. And the units
+get into your Wi-Fi through the vendor's app, once.
 
 The full comparison, drawbacks included:
 [Compared to NetHome Plus](https://github.com/monikapurpl3/breeze/wiki/Compared-to-NetHome-Plus).
 
-## Build it yourself
+## How it is made
+
+The screens are Kotlin, with Jetpack Compose, and live here. Everything behind them is
+Rust, [beside the server](https://github.com/monikapurpl3/breeze-core-native/tree/main/crates/breeze-app), with which it shares the
+logins, the rules and the words.
 
 ```bash
-flutter pub get
-flutter build apk --release     # → build/app/outputs/flutter-apk/app-release.apk
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+cargo install cargo-ndk
+./gradlew assembleRelease       # → app/build/outputs/apk/release/app-release.apk
 ```
 
-Flutter 3.50+, Android SDK (API 36), JDK 17/21. Release signing, icons and CI:
-[Building and releasing](https://github.com/monikapurpl3/breeze/wiki/Building-and-releasing).
+It takes the Android SDK (platform 37.1), NDK 28.2 and JDK 21. More:
+[Architecture](https://github.com/monikapurpl3/breeze/wiki/Architecture) · [Building and releasing](https://github.com/monikapurpl3/breeze/wiki/Building-and-releasing).
 
 ## License
 
-[AGPL-3.0](LICENSE), same as the server. Every dependency is permissive — BSD-3
-(Flutter, `http`, `shared_preferences`, `flutter_secure_storage`,
-`package_info_plus`, `home_widget`), MIT (`cupertino_icons`, `workmanager`,
-`pointycastle`) and Apache-2.0 (`dynamic_color`, `cryptography`, and the AndroidX
-Car App Library behind Android Auto) — which AGPL-3.0 permits. The full texts are
-in the app under **Settings → Licences**. Found a vulnerability?
-[SECURITY.md](SECURITY.md) — privately, please.
+[AGPL-3.0](LICENSE), same as the server. What it is made of, with every licence, is in
+the app under *Settings → Licences*.

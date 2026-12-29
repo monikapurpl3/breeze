@@ -1,0 +1,68 @@
+package app.breeze.breeze
+
+import android.app.Application
+import android.content.Context
+import android.content.res.Configuration
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import kotlin.concurrent.thread
+
+class BreezeApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        // Before any screen: the first one is ready when that is made.
+        Breeze.start(this)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Breeze.act("language", "wanted" to JSONArray(languages(newConfig)))
+    }
+}
+
+private fun languages(c: Configuration): List<String> = List(c.locales.size()) { c.locales[it].toLanguageTag() }
+
+/** The app, for its screens: what there is to show, and a way to say what somebody did. */
+object Breeze {
+    private val now = MutableStateFlow(Screen())
+    val screen: StateFlow<Screen> = now
+
+    fun start(app: Context) {
+        val dir = File(app.filesDir, "core").apply { mkdirs() }
+        val vault = Vault(app, File(dir, "logins"))
+        val shell = object : Core.Shell {
+            override fun show(screen: ByteArray) { now.value = readScreen(screen) }
+            override fun keep(secrets: ByteArray) = vault.keep(secrets)
+        }
+        now.value = readScreen(Core.start(dir.path, languages(app.resources.configuration).toTypedArray(), shell))
+        // The phone takes a moment to unlock its keys. Nobody waits for it.
+        thread(name = "vault") { vault.open().let { (kind, bytes) -> Core.unlocked(kind, bytes) } }
+    }
+
+    /** An action of breeze_app::Action, by its name and its fields. */
+    fun act(name: String, vararg fields: Pair<String, Any?>) {
+        val o = JSONObject().put("do", name)
+        fields.forEach { (k, v) -> o.put(k, v) }
+        Core.act(o.toString().toByteArray())
+    }
+
+    /** Tell a unit something: the names are breeze_api::Control's. */
+    fun control(unit: String, vararg wish: Pair<String, Any>) =
+        act("control", "unit" to unit, "control" to JSONObject(mapOf(*wish)))
+
+    fun swing(unit: String, vertical: Boolean, horizontal: Boolean) = control(unit, "swing_mode" to when {
+        vertical && horizontal -> "BOTH"
+        vertical -> "VERTICAL"
+        horizontal -> "HORIZONTAL"
+        else -> "OFF"
+    })
+
+    fun offIn(unit: String, minutes: Int) = act("timer", "unit" to unit, "choice" to JSONObject().put("off", minutes))
+    fun onAt(unit: String, days: Int, at: String) =
+        act("timer", "unit" to unit, "choice" to JSONObject().put("on", JSONObject().put("days", days).put("at", at)))
+
+    fun likes(l: Likes) = act("likes", "likes" to l.json())
+}

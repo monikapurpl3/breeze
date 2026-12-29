@@ -1,0 +1,25 @@
+[package]
+name = "breeze-android"
+version = "3.0.0-alpha.0"
+description = "The bridge between Breeze's core and Android"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+
+[lib]
+name = "breeze"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Everything but the screens. To work on both at once, put this into
+# core/.cargo/config.toml, which git ignores:
+#   [patch."https://github.com/monikapurpl3/breeze-core-native"]
+#   breeze-app = { path = "../../breeze-core-native/crates/breeze-app" }
+breeze-app = { git = "https://github.com/monikapurpl3/breeze-core-native", branch = "v5" }
+jni = "0.21"
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

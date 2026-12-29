@@ -29,6 +29,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
@@ -160,7 +161,7 @@ fun Modes(all: List<Mode>, mode: Mode, tone: Color, enabled: Boolean, onPick: (M
                 .selectable(now, enabled = enabled, role = Role.RadioButton) { haptics.select(); onPick(m) }.padding(vertical = 10.dp),
                 Arrangement.spacedBy(4.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
                 Icon(m.icon(), null, Modifier.size(25.dp), ink)
-                Text(m.text(), color = ink, style = MaterialTheme.typography.labelMedium, fontWeight = if (now) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Fitting(m.text(), ink, MaterialTheme.typography.labelMedium.copy(fontWeight = if (now) FontWeight.Bold else FontWeight.Medium), Modifier.padding(horizontal = 2.dp))
             }
         }
     }
@@ -234,10 +235,10 @@ fun Extras(eco: Boolean, turbo: Boolean, hasEco: Boolean, hasTurbo: Boolean, ena
     fun extra(icon: ImageVector, text: String, on: Boolean, tone: Color, modifier: Modifier, set: (Boolean) -> Unit) = Tile(on, tone, enabled, { haptics.select(); set(it) }, modifier) { ink ->
         BoxWithConstraints {
             // Where it is narrow, the word is what has to stay.
-            val narrow = maxWidth < 165.dp
+            val narrow = maxWidth < 165.dp * LocalDensity.current.fontScale
             Row(Modifier.fillMaxWidth().padding(horizontal = if (narrow) 13.dp else 16.dp), Arrangement.spacedBy(if (narrow) 8.dp else 12.dp), Alignment.CenterVertically) {
                 Box(if (narrow) Modifier else Modifier.size(38.dp).background(ink.copy(alpha = .15f), CircleShape), Alignment.Center) { Icon(icon, null, Modifier.size(22.dp), ink) }
-                Text(text, Modifier.weight(1f), ink, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Fitting(text, ink, MaterialTheme.typography.titleSmall, Modifier.weight(1f))
                 Knob(on, ink)
             }
         }
@@ -249,6 +250,11 @@ fun Extras(eco: Boolean, turbo: Boolean, hasEco: Boolean, hasTurbo: Boolean, ena
         if (hasTurbo) extra(Icons.Rounded.Bolt, stringResource(R.string.label_turbo), turbo, orange, each, onTurbo)
     }
 }
+
+/** One line, smaller where it would not fit: half a word is of no use to anybody. */
+@Composable
+private fun Fitting(text: String, ink: Color, style: TextStyle, modifier: Modifier = Modifier) =
+    Text(text, modifier, ink, style = style, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, style.fontSize, .5.sp))
 
 /** A small switch to look at; what it stands on is the switch. */
 @Composable

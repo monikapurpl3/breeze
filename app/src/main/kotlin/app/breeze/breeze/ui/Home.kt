@@ -60,6 +60,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -89,6 +90,7 @@ import app.breeze.breeze.Breeze
 import app.breeze.breeze.Card
 import app.breeze.breeze.R
 import app.breeze.breeze.Screen
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -192,8 +194,11 @@ private fun Pager(screen: Screen, low: Boolean, page: @Composable (Card) -> Unit
     }
     Wanted { id -> pager.scrollToPage(units.indexOfFirst { it.id == id }.coerceAtLeast(0)) }
     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.distinctUntilChanged().drop(1).collect { haptics.tick() } }
+    // The neighbours are made ready once this one is on the screen.
+    var more by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { delay(600); more = 1 }
     Column(Modifier.fillMaxSize()) {
-        HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = 1, key = { units[it].id }) { page(units[it]) }
+        HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = more, key = { units[it].id }) { page(units[it]) }
         if (units.size > 1) Box(Modifier.fillMaxWidth()) {
             Dots(pager, units)
             if (low) Row(Modifier.align(Alignment.CenterEnd)) { Ways() }

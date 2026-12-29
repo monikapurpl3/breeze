@@ -5,8 +5,10 @@ package app.breeze.breeze.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -71,16 +73,22 @@ fun <T> give() = spring<T>(dampingRatio = .72f, stiffness = 420f)
 
 /** Text of which only what changes moves: up when it grows, down when it shrinks. */
 @Composable
-fun Rolling(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
-    Row(modifier) {
-        text.forEach { char ->
-            AnimatedContent(char, transitionSpec = {
-                val way = if (targetState > initialState) 1 else -1
-                (slideInVertically(give()) { it / 3 * way } + fadeIn(give())) togetherWith
-                    (slideOutVertically(give()) { -it / 3 * way } + fadeOut(give())) using SizeTransform(clip = false)
-            }, label = "digit") { Text("$it", style = style, color = color, softWrap = false, maxLines = 1) }
-        }
-    }
+fun Rolling(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) = Row(modifier) { text.forEach { Digit(it, style, color) } }
+
+@Composable
+private fun Digit(char: Char, style: TextStyle, color: Color) {
+    // Most of them never move, and at the start none does: it is made ready
+    // for that when it happens, and not five times over for the first picture.
+    val first = remember { char }
+    val roll = remember { arrayOfNulls<MutableTransitionState<Char>>(1) }
+    if (char == first && roll[0] == null) return Text("$char", style = style, color = color, softWrap = false, maxLines = 1)
+    val state = roll[0] ?: MutableTransitionState(first).also { roll[0] = it }
+    state.targetState = char
+    rememberTransition(state, "digit").AnimatedContent(transitionSpec = {
+        val way = if (targetState > initialState) 1 else -1
+        (slideInVertically(give()) { it / 3 * way } + fadeIn(give())) togetherWith
+            (slideOutVertically(give()) { -it / 3 * way } + fadeOut(give())) using SizeTransform(clip = false)
+    }) { Text("$it", style = style, color = color, softWrap = false, maxLines = 1) }
 }
 
 /**

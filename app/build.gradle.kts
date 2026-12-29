@@ -30,6 +30,7 @@ android {
         targetSdk = 37
         versionCode = 29
         versionName = "3.0.0-alpha.0"
+        manifestPlaceholders["label"] = "Breeze"
     }
 
     signingConfigs {
@@ -53,6 +54,13 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+        // To try it beside the one that is in use, which it leaves alone.
+        create("beside") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".three"
+            manifestPlaceholders["label"] = "Breeze 3"
         }
     }
     buildFeatures { compose = true }

@@ -2,33 +2,33 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, v5]
   pull_request:
 
-# This job checks out the code, analyses it and runs the tests -- it writes
-# nothing back, so read-only is the whole requirement. Declared explicitly
-# because a workflow with no permissions block inherits whatever the repository
-# default happens to be, which is broader than this needs.
+# It writes nothing back.
 permissions:
   contents: read
 
+env:
+  NDK: 28.2.13676358
+
 jobs:
-  analyze:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/setup-java@v5
         with:
-          # The version the releases are built with, moved here and on the
-          # build machine together. Unpinned, CI met each new stable before
-          # the app did: analyze failed 2.5.0 on 3.47's deprecation of
-          # package:flutter/material.dart. Since 2.6.0 the app imports
-          # package:material_ui instead and is built with this version.
-          flutter-version: 3.50.0
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - name: Analyze
-        run: flutter analyze
-      - name: Test
-        run: flutter test
+          distribution: temurin
+          java-version: 21
+      - name: Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-37.1" > /dev/null
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target x86_64-linux-android
+          rustup default stable
+          cargo install cargo-ndk --locked
+      # The core has its tests where it lives, beside the server. Here it is
+      # built for one kind of processor, and the screens around it.
+      - name: Build
+        run: chmod +x gradlew && ./gradlew -Pabis=x86_64 -Pquick assembleDebug lintDebug

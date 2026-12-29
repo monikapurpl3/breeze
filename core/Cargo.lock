@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "breeze-android"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "breeze-app",
  "jni",
@@ -63,14 +63,14 @@ dependencies = [
 
 [[package]]
 name = "breeze-api"
-version = "5.0.0-alpha.0"
+version = "5.0.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "breeze-app"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "base64",
  "breeze-api",
@@ -85,11 +85,12 @@ dependencies = [
 
 [[package]]
 name = "breeze-client"
-version = "5.0.0-alpha.0"
+version = "5.0.0"
 dependencies = [
  "base64",
  "breeze-api",
  "breeze-login",
+ "breeze-words",
  "bytes",
  "ed25519-dalek",
  "getrandom 0.4.4",
@@ -112,7 +113,7 @@ dependencies = [
 
 [[package]]
 name = "breeze-login"
-version = "5.0.0-alpha.0"
+version = "5.0.0"
 dependencies = [
  "ed25519-dalek",
  "getrandom 0.4.4",
@@ -126,7 +127,7 @@ dependencies = [
 
 [[package]]
 name = "breeze-words"
-version = "5.0.0-alpha.0"
+version = "5.0.0"
 dependencies = [
  "breeze-api",
  "serde",

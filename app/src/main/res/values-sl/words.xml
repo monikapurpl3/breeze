@@ -875,6 +875,10 @@
     <string name="app_old_login">stara prijava (v%1$s)</string>
     <string name="app_remove_device_title">Odstraniti %1$s?</string>
     <string name="app_remove_device_body">Takoj izgubi dostop in jo je treba znova seznaniti.</string>
+    <string name="app_midea_hint">Večina klim uboga le s ključem, Midea pa ga da računu, s katerim so seznanjene v aplikaciji SmartHome ali Meiju. Tvoj strežnik zanj vpraša enkrat in shrani ključ, ne gesla.</string>
+    <string name="app_midea_account">Račun Midea (neobvezno)</string>
+    <string name="app_midea_password">Njegovo geslo</string>
+    <string name="app_have_key">Imam žeton in ključ</string>
     <string name="app_token">Žeton (128 šestnajstiških števk, neobvezno)</string>
     <string name="app_key">Ključ (64 šestnajstiških števk, neobvezno)</string>
     <string name="app_needs_key">Preden ga lahko upravljaš, potrebuje žeton in ključ.</string>

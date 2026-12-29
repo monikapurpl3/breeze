@@ -65,6 +65,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -88,6 +89,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.breeze.breeze.Breeze
 import app.breeze.breeze.Level
@@ -122,6 +124,10 @@ fun AddPage(screen: Screen) {
     var name by rememberSaveable { mutableStateOf("") }
     var token by rememberSaveable { mutableStateOf("") }
     var key by rememberSaveable { mutableStateOf("") }
+    var account by rememberSaveable { mutableStateOf("") }
+    // Not saved anywhere, not even across a turn of the screen.
+    var password by remember { mutableStateOf("") }
+    var have by rememberSaveable { mutableStateOf(false) }
     val before by rememberSaveable { mutableLongStateOf(screen.saved) }
     val s = screen.asked.scan
     Ask("scan")
@@ -133,8 +139,8 @@ fun AddPage(screen: Screen) {
                 s == null || s.busy -> { Hint(stringResource(R.string.home_scanning), inside); LinearProgressIndicator(inside.fillMaxWidth()) }
                 s.error != null -> Hint(stringResource(R.string.home_scan_failed, s.error), inside)
                 s.found.isEmpty() -> Hint(stringResource(R.string.home_scan_none_found), inside)
-                else -> for (f in s.found) Line(Icons.Rounded.AcUnit, f.ip, if (f.known) stringResource(R.string.home_scan_already_added) else f.ssid) {
-                    if (!f.known) FilledTonalButton({ haptics.select(); ip = f.ip }) { Text(stringResource(R.string.action_add)) }
+                else -> for (f in s.found) Line(Icons.Rounded.AcUnit, f.ip, if (f.needsKey) stringResource(R.string.app_needs_key) else if (f.known) stringResource(R.string.home_scan_already_added) else f.ssid) {
+                    if (!f.known || f.needsKey) FilledTonalButton({ haptics.select(); ip = f.ip }) { Text(stringResource(R.string.action_add)) }
                 }
             }
             TextButton({ Breeze.act("scan") }, inside, enabled = s?.busy == false) { Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp)); Text(stringResource(R.string.home_scan_rescan), Modifier.padding(start = 8.dp)) }
@@ -144,10 +150,16 @@ fun AddPage(screen: Screen) {
             val plain = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false, imeAction = ImeAction.Next)
             OutlinedTextField(ip, { ip = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.home_unit_ip_field)) }, singleLine = true, shape = round, keyboardOptions = plain.copy(keyboardType = KeyboardType.Uri))
             OutlinedTextField(name, { name = it.take(64) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.home_name_optional_field)) }, singleLine = true, shape = round, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next))
-            OutlinedTextField(token, { token = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.app_token)) }, singleLine = true, shape = round, keyboardOptions = plain)
-            OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.app_key)) }, singleLine = true, shape = round, keyboardOptions = plain)
+            Hint(stringResource(R.string.app_midea_hint))
+            OutlinedTextField(account, { account = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.app_midea_account)) }, singleLine = true, shape = round, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = ImeAction.Next))
+            OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.app_midea_password)) }, singleLine = true, shape = round, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done))
+            if (!have) TextButton({ haptics.select(); have = true }) { Text(stringResource(R.string.app_have_key)) }
+            else {
+                OutlinedTextField(token, { token = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.app_token)) }, singleLine = true, shape = round, keyboardOptions = plain)
+                OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.app_key)) }, singleLine = true, shape = round, keyboardOptions = plain)
+            }
             val busy = s?.adding == true
-            Button({ Breeze.act("add_unit", "ip" to ip, "name" to name, "token" to token, "key" to key) }, Modifier.fillMaxWidth().height(54.dp), enabled = ip.isNotBlank() && !busy) {
+            Button({ Breeze.act("add_unit", "ip" to ip, "name" to name, "token" to token, "key" to key, "account" to account, "password" to password) }, Modifier.fillMaxWidth().height(54.dp), enabled = ip.isNotBlank() && !busy) {
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 Text(stringResource(if (busy) R.string.home_discovering else R.string.action_add), Modifier.padding(start = if (busy) 10.dp else 0.dp))
             }

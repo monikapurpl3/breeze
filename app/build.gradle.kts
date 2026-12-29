@@ -28,8 +28,8 @@ android {
         applicationId = "app.breeze.breeze"
         minSdk = 24
         targetSdk = 37
-        versionCode = 30
-        versionName = "3.0.0-alpha.1"
+        versionCode = 31
+        versionName = "3.0.0"
         manifestPlaceholders["label"] = "Breeze"
     }
 

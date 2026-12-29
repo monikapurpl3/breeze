@@ -38,7 +38,7 @@ enum class Look { System, Light, Dark }
 
 /* What is only asked for when somebody looks: breeze_app::Asked. */
 
-@Immutable data class Found(val ip: String, val ssid: String, val known: Boolean)
+@Immutable data class Found(val ip: String, val ssid: String, val known: Boolean, val needsKey: Boolean)
 @Immutable data class Scan(val busy: Boolean, val found: List<Found>, val error: String?, val adding: Boolean)
 @Immutable data class DeviceRow(val id: String, val label: String, val login: Int, val seen: Long?, val me: Boolean)
 @Immutable data class Devices(val busy: Boolean, val all: List<DeviceRow>, val error: String?)
@@ -80,7 +80,7 @@ private fun card(o: JSONObject) = Card(
 )
 
 private fun asked(o: JSONObject) = Asked(
-    o.one("scan") { s -> Scan(s.getBoolean("busy"), s.getJSONArray("found").each { Found(it.getString("ip"), it.getString("ssid"), it.getBoolean("known")) }, s.text("error"), s.getBoolean("adding")) },
+    o.one("scan") { s -> Scan(s.getBoolean("busy"), s.getJSONArray("found").each { Found(it.getString("ip"), it.getString("ssid"), it.getBoolean("known"), it.getBoolean("needs_key")) }, s.text("error"), s.getBoolean("adding")) },
     o.one("devices") { d -> Devices(d.getBoolean("busy"), d.getJSONArray("all").each { DeviceRow(it.getString("id"), it.getString("label"), it.getInt("login"), if (it.isNull("seen")) null else it.getLong("seen"), it.getBoolean("me")) }, d.text("error")) },
     o.one("report") { r -> Report(r.getBoolean("busy"), r.getJSONArray("all").each { s -> Facts(s.getString("title"), s.getJSONArray("lines").each { it.getString("what") to it.getString("how") }) }, r.getString("raw"), r.text("error")) },
     o.one("checks") { c -> Checks(c.getBoolean("busy"), c.getJSONArray("all").each { Check(Level.valueOf(it.getString("level").uppercase()), it.getString("what"), it.getString("how")) }) },

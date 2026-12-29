@@ -800,6 +800,10 @@
     <string name="app_old_login">旧版登录（v%1$s）</string>
     <string name="app_remove_device_title">移除 %1$s？</string>
     <string name="app_remove_device_body">它会立即失去访问权限，需要重新配对才能恢复。</string>
+    <string name="app_midea_hint">大多数空调只有凭密钥才会响应，而美的只会把密钥交给在 SmartHome 或美居应用中与其配对的账号。您的服务器只请求一次，保存的是密钥而不是密码。</string>
+    <string name="app_midea_account">美的账号（可选）</string>
+    <string name="app_midea_password">账号密码</string>
+    <string name="app_have_key">我有令牌和密钥</string>
     <string name="app_token">令牌（128 位十六进制，可选）</string>
     <string name="app_key">密钥（64 位十六进制，可选）</string>
     <string name="app_needs_key">需要令牌和密钥才能控制。</string>

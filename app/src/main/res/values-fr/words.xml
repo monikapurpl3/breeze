@@ -825,6 +825,10 @@
     <string name="app_old_login">ancienne connexion (v%1$s)</string>
     <string name="app_remove_device_title">Retirer %1$s ?</string>
     <string name="app_remove_device_body">Il est exclu immédiatement et devra être appairé de nouveau.</string>
+    <string name="app_midea_hint">La plupart des climatiseurs n’obéissent qu’avec une clé, que Midea remet au compte auquel ils sont associés dans l’application SmartHome ou Meiju. Votre serveur la demande une seule fois et garde la clé, pas le mot de passe.</string>
+    <string name="app_midea_account">Compte Midea (facultatif)</string>
+    <string name="app_midea_password">Son mot de passe</string>
+    <string name="app_have_key">J’ai un jeton et une clé</string>
     <string name="app_token">Jeton (128 chiffres hexadécimaux, facultatif)</string>
     <string name="app_key">Clé (64 chiffres hexadécimaux, facultatif)</string>
     <string name="app_needs_key">Il lui faut un jeton et une clé avant de pouvoir être commandé.</string>

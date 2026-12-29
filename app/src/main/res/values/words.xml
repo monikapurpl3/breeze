@@ -824,6 +824,10 @@
     <string name="app_old_login">old login (v%1$s)</string>
     <string name="app_remove_device_title">Remove %1$s?</string>
     <string name="app_remove_device_body">It is out at once, and has to be paired again to come back.</string>
+    <string name="app_midea_hint">Most units obey only with a key, which Midea gives to the account they are paired with, in the SmartHome or Meiju app. Your server asks for it once, and keeps the key, not the password.</string>
+    <string name="app_midea_account">Midea account (optional)</string>
+    <string name="app_midea_password">Its password</string>
+    <string name="app_have_key">I have a token and a key</string>
     <string name="app_token">Token (128 hex digits, optional)</string>
     <string name="app_key">Key (64 hex digits, optional)</string>
     <string name="app_needs_key">Needs a token and a key before it can be controlled.</string>

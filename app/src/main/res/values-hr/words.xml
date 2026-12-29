@@ -850,6 +850,10 @@
     <string name="app_old_login">stara prijava (v%1$s)</string>
     <string name="app_remove_device_title">Ukloniti %1$s?</string>
     <string name="app_remove_device_body">Odmah gubi pristup i mora se ponovno upariti da bi se vratio.</string>
+    <string name="app_midea_hint">Većina klima sluša samo uz ključ, a Midea ga daje računu s kojim su uparene u aplikaciji SmartHome ili Meiju. Tvoj ga poslužitelj zatraži jednom i čuva ključ, a ne lozinku.</string>
+    <string name="app_midea_account">Midein račun (neobavezno)</string>
+    <string name="app_midea_password">Njegova lozinka</string>
+    <string name="app_have_key">Imam token i ključ</string>
     <string name="app_token">Token (128 heksadecimalnih znamenki, neobavezno)</string>
     <string name="app_key">Ključ (64 heksadecimalne znamenke, neobavezno)</string>
     <string name="app_needs_key">Treba token i ključ prije nego što se njime može upravljati.</string>

@@ -2,12 +2,15 @@
 
 package app.breeze.breeze.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AlarmOn
 import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
@@ -45,15 +49,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.breeze.breeze.Breeze
 import app.breeze.breeze.Card
 import app.breeze.breeze.R
+import app.breeze.breeze.minutes
+import java.util.Calendar
 import kotlinx.coroutines.launch
 
 /** Off after a while, or on at a time: at most one of each. */
@@ -64,7 +75,9 @@ fun TimerSheet(card: Card, onClose: () -> Unit) {
     val haptics = LocalHaptics.current
     var custom by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
-    var day by rememberSaveable { mutableIntStateOf(0) }
+    // The next seven in the morning, or the time that is set already.
+    var time by rememberSaveable { mutableStateOf(card.on?.let { Regex("\\d\\d:\\d\\d").find(it.at)?.value } ?: "07:00") }
+    var day by rememberSaveable { mutableIntStateOf(if (passed(time)) 1 else 0) }
     fun done(act: () -> Unit) { haptics.select(); act(); scope.launch { sheet.hide(); onClose() } }
 
     ModalBottomSheet(onClose, sheetState = sheet) {
@@ -86,14 +99,31 @@ fun TimerSheet(card: Card, onClose: () -> Unit) {
             Title(Icons.Rounded.AlarmOn, card.on?.let { stringResource(R.string.timer_turning_on, it.at) } ?: stringResource(R.string.timer_turn_on_later), Modifier.padding(top = 12.dp))
             Hint(if (card.on != null) stringResource(R.string.timer_start_pending_blurb, card.name) else pluralStringResource(R.plurals.timer_start_idle_blurb, 30, 30, card.name))
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                Days(day, { day = it }, Modifier.weight(1f))
-                Button({ picking = true }) { Text(stringResource(if (card.on != null) R.string.timer_move_it else R.string.timer_turn_on_then)) }
+                Days(day, { day = it }, Modifier.weight(1.25f))
+                TimeField(time, { picking = true }, Modifier.weight(1f))
             }
+            Button({ done { Breeze.onAt(card.id, day, time) } }, Modifier.fillMaxWidth().height(54.dp)) { Text(stringResource(if (card.on != null) R.string.timer_move_it else R.string.timer_turn_on_then)) }
             card.on?.let { t -> TextButton({ done { Breeze.act("cancel_timer", "id" to t.id) } }) { Text(stringResource(R.string.timer_cancel_start)) } }
         }
     }
     if (custom) Minutes({ custom = false }) { m -> custom = false; done { Breeze.offIn(card.id, m) } }
-    if (picking) TimeDialog(stringResource(R.string.timer_picker_help), "07:00", { picking = false }) { at -> picking = false; done { Breeze.onAt(card.id, day, at) } }
+    if (picking) TimeDialog(stringResource(R.string.timer_picker_help), time, { picking = false }) { at ->
+        picking = false
+        time = at
+        // Nobody means one that is over.
+        if (day == 0 && passed(at)) day = 1
+    }
+}
+
+/** Whether it has been that late today. */
+private fun passed(time: String) = Calendar.getInstance().run { get(Calendar.HOUR_OF_DAY) * 60 + get(Calendar.MINUTE) } >= minutes(time)
+
+/** It looks like the field beside it, and opens the clock. */
+@Composable
+private fun TimeField(time: String, onOpen: () -> Unit, modifier: Modifier) = Box(modifier) {
+    val label = stringResource(R.string.app_time)
+    OutlinedTextField(time, {}, Modifier.fillMaxWidth().clearAndSetSemantics { }, readOnly = true, singleLine = true, label = { Text(label) }, trailingIcon = { Icon(Icons.Rounded.Schedule, null) }, shape = RoundedCornerShape(16.dp))
+    Box(Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onOpen).semantics { contentDescription = "$label, $time" })
 }
 
 @Composable

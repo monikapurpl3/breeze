@@ -834,4 +834,5 @@
     <string name="app_latency_hint">Quanto impiega il server a rispondere, misurato ogni 15 secondi</string>
     <string name="app_reset_body">Colori, schermo, vibrazione e curiosità sui gatti tornano come all’inizio. Server e accessi restano.</string>
     <string name="app_approve_old">Sul server, esegui %1$s.</string>
+    <string name="app_time">Ora</string>
 </resources>

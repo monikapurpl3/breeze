@@ -833,4 +833,5 @@
     <string name="app_latency_hint">How long the server takes to answer, measured every 15 seconds</string>
     <string name="app_reset_body">Colours, display, vibration and cat facts go back to how the app ships. Servers and logins stay.</string>
     <string name="app_approve_old">On the server, run %1$s.</string>
+    <string name="app_time">Time</string>
 </resources>

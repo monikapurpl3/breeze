@@ -859,4 +859,5 @@
     <string name="app_latency_hint">Колико дуго сервер одговара, мерено сваких 15 секунди</string>
     <string name="app_reset_body">Боје, приказ, вибрација и чињенице о мачкама враћају се на почетне. Сервери и пријаве остају.</string>
     <string name="app_approve_old">На серверу покрени %1$s.</string>
+    <string name="app_time">Време</string>
 </resources>

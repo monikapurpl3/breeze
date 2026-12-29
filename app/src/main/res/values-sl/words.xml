@@ -884,4 +884,5 @@
     <string name="app_latency_hint">Kako dolgo strežnik odgovarja, merjeno vsakih 15 sekund</string>
     <string name="app_reset_body">Barve, prikaz, vibriranje in dejstva o mačkah se vrnejo na začetne. Strežniki in prijave ostanejo.</string>
     <string name="app_approve_old">Na strežniku zaženi %1$s.</string>
+    <string name="app_time">Čas</string>
 </resources>

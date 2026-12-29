@@ -834,4 +834,5 @@
     <string name="app_latency_hint">Le temps de réponse du serveur, mesuré toutes les 15 secondes</string>
     <string name="app_reset_body">Couleurs, affichage, vibrations et faits sur les chats reviennent à leur état d’origine. Serveurs et connexions restent.</string>
     <string name="app_approve_old">Sur le serveur, lancez %1$s.</string>
+    <string name="app_time">Heure</string>
 </resources>

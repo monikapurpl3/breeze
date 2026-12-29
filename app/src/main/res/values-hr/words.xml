@@ -859,4 +859,5 @@
     <string name="app_latency_hint">Koliko dugo poslužitelj odgovara, mjereno svakih 15 sekundi</string>
     <string name="app_reset_body">Boje, prikaz, vibracija i činjenice o mačkama vraćaju se na početne. Poslužitelji i prijave ostaju.</string>
     <string name="app_approve_old">Na poslužitelju pokreni %1$s.</string>
+    <string name="app_time">Vrijeme</string>
 </resources>

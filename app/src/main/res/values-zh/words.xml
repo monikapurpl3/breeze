@@ -809,4 +809,5 @@
     <string name="app_latency_hint">服务器的响应时间，每 15 秒测量一次</string>
     <string name="app_reset_body">颜色、显示、振动和猫咪趣闻将恢复为初始状态。服务器和登录信息保留。</string>
     <string name="app_approve_old">在服务器上运行 %1$s。</string>
+    <string name="app_time">时间</string>
 </resources>

@@ -25,6 +25,8 @@ class BreezeApplication : Application() {
 
 private fun languages(c: Configuration): List<String> = List(c.locales.size()) { c.locales[it].toLanguageTag() }
 
+fun version(app: Context): String = app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "?"
+
 /** The app, for its screens: what there is to show, and a way to say what somebody did. */
 object Breeze {
     private val now = MutableStateFlow(Screen())
@@ -42,6 +44,17 @@ object Breeze {
         thread(name = "vault") { vault.open().let { (kind, bytes) -> Core.unlocked(kind, bytes) } }
     }
 
+    private var screens = 0
+
+    /**
+     * One screen more, or less. They are counted, because of two that follow
+     * each other the new one often starts before the old one stops.
+     */
+    fun shown(more: Int, soonAgain: Boolean = false) {
+        screens += more
+        if (!soonAgain) act("look", "on" to (screens > 0))
+    }
+
     /** An action of breeze_app::Action, by its name and its fields. */
     fun act(name: String, vararg fields: Pair<String, Any?>) {
         val o = JSONObject().put("do", name)
@@ -53,12 +66,7 @@ object Breeze {
     fun control(unit: String, vararg wish: Pair<String, Any>) =
         act("control", "unit" to unit, "control" to JSONObject(mapOf(*wish)))
 
-    fun swing(unit: String, vertical: Boolean, horizontal: Boolean) = control(unit, "swing_mode" to when {
-        vertical && horizontal -> "BOTH"
-        vertical -> "VERTICAL"
-        horizontal -> "HORIZONTAL"
-        else -> "OFF"
-    })
+    fun swing(unit: String, vertical: Boolean, horizontal: Boolean) = control(unit, "swing_mode" to app.breeze.breeze.swing(vertical, horizontal))
 
     fun offIn(unit: String, minutes: Int) = act("timer", "unit" to unit, "choice" to JSONObject().put("off", minutes))
     fun onAt(unit: String, days: Int, at: String) =

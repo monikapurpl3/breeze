@@ -39,14 +39,14 @@ enum class Look { System, Light, Dark }
 @Immutable data class Screen(
     val stage: Stage = Stage.Starting, val welcome: Welcome = Welcome(), val code: Code? = null, val server: String = "",
     val stale: Boolean = true, val lost: String? = null, val units: List<Card> = emptyList(), val seen: String? = null,
-    val note: Note? = null, val servers: List<ServerRow> = emptyList(), val likes: Likes = Likes(),
+    val note: Note? = null, val programs: List<ProgramRow> = emptyList(), val saved: Long = 0, val servers: List<ServerRow> = emptyList(), val likes: Likes = Likes(),
 )
 
 private fun JSONObject.text(k: String): String? = if (isNull(k)) null else getString(k)
 private fun JSONObject.number(k: String): Double? = if (isNull(k)) null else getDouble(k)
 private fun <T> JSONObject.one(k: String, f: (JSONObject) -> T): T? = if (isNull(k)) null else f(getJSONObject(k))
-private fun <T> JSONArray.each(f: (JSONObject) -> T): List<T> = List(length()) { f(getJSONObject(it)) }
-private fun mode(s: String) = Mode.entries.find { it.name == s } ?: Mode.UNKNOWN
+internal fun <T> JSONArray.each(f: (JSONObject) -> T): List<T> = List(length()) { f(getJSONObject(it)) }
+internal fun mode(s: String) = Mode.entries.find { it.name == s } ?: Mode.UNKNOWN
 private fun timer(o: JSONObject) = PendingTimer(o.getString("id"), o.getString("short"), o.getString("at"))
 
 private fun likes(o: JSONObject) = Likes(
@@ -74,6 +74,7 @@ fun readScreen(bytes: ByteArray): Screen {
         o.getString("server"), o.getBoolean("stale"), o.text("lost"),
         o.getJSONArray("units").each(::card), o.text("seen"),
         o.one("note") { Note(it.getLong("n"), it.getString("text"), it.getBoolean("bad")) },
+        o.getJSONArray("programs").each { ProgramRow(readProgram(it.getJSONObject("program")), it.getString("what"), it.getString("units")) }, o.getLong("saved"),
         o.getJSONArray("servers").each { ServerRow(it.getString("id"), it.getString("name"), it.getString("url"), it.getString("label"), it.getInt("login"), it.getBoolean("active")) },
         likes(o.getJSONObject("likes")),
     )

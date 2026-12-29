@@ -833,4 +833,7 @@
     <string name="app_stranger">Сервер више не пушта овај телефон. Упари га поново.</string>
     <string name="app_key_helper">На серверу га приказује breeze-core api-key.</string>
     <string name="app_approve_how">На серверу покрени %1$s. Или на уређају који је већ упарен: Подешавања, па „Пусти уређај”.</string>
+    <string name="app_repair_body">Телефон добија нови кôд. Пријава коју сада има важи док се нова не одобри.</string>
+    <string name="app_legalese">AGPL-3.0-or-later. Клијент за ваш сопствени сервер Breeze Core. Овај телефон се пријављује кључевима који га никада не напуштају.</string>
+    <string name="app_back">Назад</string>
 </resources>

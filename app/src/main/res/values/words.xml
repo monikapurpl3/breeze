@@ -807,4 +807,7 @@
     <string name="app_stranger">The server no longer lets this phone in. Pair it again.</string>
     <string name="app_key_helper">On the server, breeze-core api-key shows it.</string>
     <string name="app_approve_how">On the server, run %1$s. Or on a device that is already in: Settings, then “Let a device in”.</string>
+    <string name="app_repair_body">The phone gets a new code. The login it has now stays good until the new one is approved.</string>
+    <string name="app_legalese">AGPL-3.0-or-later. A client for a Breeze Core server of your own. This phone signs in with keys that never leave it.</string>
+    <string name="app_back">Back</string>
 </resources>

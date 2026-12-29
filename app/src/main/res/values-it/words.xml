@@ -808,4 +808,7 @@
     <string name="app_stranger">Il server non lascia più entrare questo telefono. Abbinalo di nuovo.</string>
     <string name="app_key_helper">Sul server, breeze-core api-key la mostra.</string>
     <string name="app_approve_how">Sul server, esegui %1$s. Oppure su un dispositivo già abbinato: Impostazioni, poi «Fai entrare un dispositivo».</string>
+    <string name="app_repair_body">Il telefono riceve un nuovo codice. L’accesso attuale resta valido finché il nuovo non viene approvato.</string>
+    <string name="app_legalese">AGPL-3.0-or-later. Un client per il tuo server Breeze Core. Questo telefono accede con chiavi che non lo lasciano mai.</string>
+    <string name="app_back">Indietro</string>
 </resources>

@@ -808,4 +808,7 @@
     <string name="app_stranger">Le serveur n\'autorise plus ce téléphone. Appairez-le de nouveau.</string>
     <string name="app_key_helper">Sur le serveur, breeze-core api-key l\'affiche.</string>
     <string name="app_approve_how">Sur le serveur, lancez %1$s. Ou sur un appareil déjà autorisé : Réglages, puis « Autoriser un appareil ».</string>
+    <string name="app_repair_body">Le téléphone reçoit un nouveau code. Sa connexion actuelle reste valable jusqu’à l’approbation de la nouvelle.</string>
+    <string name="app_legalese">AGPL-3.0-or-later. Un client pour votre propre serveur Breeze Core. Ce téléphone se connecte avec des clés qui ne le quittent jamais.</string>
+    <string name="app_back">Retour</string>
 </resources>

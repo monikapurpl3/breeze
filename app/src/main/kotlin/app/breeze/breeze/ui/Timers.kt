@@ -93,7 +93,7 @@ fun TimerSheet(card: Card, onClose: () -> Unit) {
         }
     }
     if (custom) Minutes({ custom = false }) { m -> custom = false; done { Breeze.offIn(card.id, m) } }
-    if (picking) Time({ picking = false }) { at -> picking = false; done { Breeze.onAt(card.id, day, at) } }
+    if (picking) TimeDialog(stringResource(R.string.timer_picker_help), "07:00", { picking = false }) { at -> picking = false; done { Breeze.onAt(card.id, day, at) } }
 }
 
 @Composable
@@ -134,13 +134,14 @@ private fun Minutes(onClose: () -> Unit, onSet: (Int) -> Unit) {
         })
 }
 
+/** `HH:MM`, always of 24 hours: it is the server's clock, and that one counts so. */
 @Composable
-private fun Time(onClose: () -> Unit, onSet: (String) -> Unit) {
-    val t = rememberTimePickerState(7, 0, is24Hour = true)
+fun TimeDialog(title: String, first: String, onClose: () -> Unit, onSet: (String) -> Unit) {
+    val t = rememberTimePickerState(first.substringBefore(':').toInt(), first.substringAfter(':').toInt(), is24Hour = true)
     // Sideways there is no room for the clock face.
     val low = LocalConfiguration.current.screenHeightDp < 520
     AlertDialog(onClose, { Button({ onSet("%02d:%02d".format(java.util.Locale.ROOT, t.hour, t.minute)) }) { Text(stringResource(R.string.action_ok)) } },
         dismissButton = { TextButton(onClose) { Text(stringResource(R.string.action_cancel)) } },
-        title = { Text(stringResource(R.string.timer_picker_help), style = MaterialTheme.typography.titleMedium) },
+        title = { Text(title, style = MaterialTheme.typography.titleMedium) },
         text = { if (low) TimeInput(t) else TimePicker(t) })
 }

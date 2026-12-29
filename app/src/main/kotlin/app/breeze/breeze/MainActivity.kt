@@ -1,5 +1,7 @@
 package app.breeze.breeze
 
+import android.content.Context
+import android.content.res.Configuration
 import android.content.res.Resources
 import android.net.ConnectivityManager
 import android.net.Network
@@ -14,15 +16,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import app.breeze.breeze.ui.BreezeTheme
 import app.breeze.breeze.ui.Home
+import app.breeze.breeze.ui.LicencesPage
+import app.breeze.breeze.ui.LocalWay
+import app.breeze.breeze.ui.Pages
 import app.breeze.breeze.ui.PairingPage
+import app.breeze.breeze.ui.ProgramPage
+import app.breeze.breeze.ui.ProgramsPage
+import app.breeze.breeze.ui.ServersPage
+import app.breeze.breeze.ui.SettingsPage
 import app.breeze.breeze.ui.WelcomePage
 import app.breeze.breeze.ui.isDark
+import app.breeze.breeze.ui.rememberWay
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     private var network: Network? = null
@@ -34,11 +46,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Before Android 13 the app has to see to its own language by itself. */
+    override fun attachBaseContext(base: Context) {
+        val own = Breeze.screen.value.likes.language
+        super.attachBaseContext(if (Build.VERSION.SDK_INT >= 33 || own == null) base else {
+            val locale = Locale.forLanguageTag(own)
+            Locale.setDefault(locale)
+            base.createConfigurationContext(Configuration(base.resources.configuration).apply { setLocale(locale) })
+        })
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
             val screen by Breeze.screen.collectAsState()
+            val way = rememberWay()
             BreezeTheme(screen.likes) {
                 Outside(screen.likes)
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -47,7 +70,18 @@ class MainActivity : ComponentActivity() {
                             Stage.Starting -> {}
                             Stage.Welcome -> WelcomePage(screen)
                             Stage.Pairing -> PairingPage(screen)
-                            Stage.Home -> Home(screen)
+                            Stage.Home -> CompositionLocalProvider(LocalWay provides way) {
+                                Pages(way) { page ->
+                                    when (page.substringBefore('/')) {
+                                        "programs" -> ProgramsPage(screen)
+                                        "program" -> ProgramPage(screen, page.substringAfter('/'))
+                                        "settings" -> SettingsPage(screen)
+                                        "servers" -> ServersPage(screen)
+                                        "licences" -> LicencesPage(screen)
+                                        else -> Home(screen)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -73,13 +107,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        Breeze.act("look", "on" to true)
+        Breeze.shown(1)
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(networks)
     }
 
     override fun onStop() {
         super.onStop()
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networks)
-        Breeze.act("look", "on" to false)
+        // Turned, or in another language: the next one is on its way.
+        Breeze.shown(-1, isChangingConfigurations)
     }
 }

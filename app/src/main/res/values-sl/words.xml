@@ -858,4 +858,7 @@
     <string name="app_stranger">Strežnik tega telefona ne spusti več noter. Znova ga seznani.</string>
     <string name="app_key_helper">Na strežniku ga pokaže breeze-core api-key.</string>
     <string name="app_approve_how">Na strežniku zaženi %1$s. Ali na napravi, ki je že seznanjena: Nastavitve, nato »Spusti napravo noter«.</string>
+    <string name="app_repair_body">Telefon dobi novo kodo. Prijava, ki jo ima zdaj, velja, dokler nova ni odobrena.</string>
+    <string name="app_legalese">AGPL-3.0-or-later. Odjemalec za vaš lastni strežnik Breeze Core. Ta telefon se prijavlja s ključi, ki ga nikoli ne zapustijo.</string>
+    <string name="app_back">Nazaj</string>
 </resources>

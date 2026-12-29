@@ -46,6 +46,8 @@ android {
     androidResources { localeFilters += listOf("en", "hr", "sr", "sl", "fr", "it", "zh") }
 
     buildTypes {
+        // The same key, so that either goes over the other.
+        debug { signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug") }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -72,6 +74,7 @@ abstract class Core @Inject constructor(private val run: ExecOperations) : Defau
     @get:Input abstract val sdk: Property<String>
     @get:Input abstract val ndk: Property<String>
     @get:Input @get:Optional abstract val target: Property<String>
+    @get:Input abstract val profile: Property<String>
     @get:OutputDirectory abstract val into: DirectoryProperty
 
     @TaskAction
@@ -82,7 +85,7 @@ abstract class Core @Inject constructor(private val run: ExecOperations) : Defau
             environment("ANDROID_NDK_HOME", ndk.get())
             target.orNull?.let { environment("CARGO_TARGET_DIR", it) }
             commandLine(listOf("cargo", "ndk") + abis.get().flatMap { listOf("-t", it) } +
-                listOf("-P", "24", "-o", into.get().asFile.path, "build", "--release", "--quiet"))
+                listOf("-P", "24", "-o", into.get().asFile.path, "build", "--profile", profile.get(), "--quiet"))
         }
     }
 }
@@ -94,6 +97,7 @@ val core = tasks.register<Core>("core") {
     abis = project.provider { project.findProperty("abis") as String? ?: "arm64-v8a,armeabi-v7a,x86_64" }.map { it.split(",") }
     sdk = androidComponents.sdkComponents.sdkDirectory.map { it.asFile.path }
     ndk = androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path }
+    profile = if (project.hasProperty("quick")) "quick" else "release"
     target = local.getProperty("breeze.target")
 }
 androidComponents.onVariants { it.sources.jniLibs?.addGeneratedSourceDirectory(core, Core::into) }

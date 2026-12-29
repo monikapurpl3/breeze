@@ -26,6 +26,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,9 +36,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -69,31 +69,27 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun Home(screen: Screen) {
-    val haptics = LocalHaptics.current
-    val snack = remember { SnackbarHostState() }
+    val way = LocalWay.current
+    val snack = rememberNotes(screen.note)
     var timing by rememberSaveable { mutableStateOf<String?>(null) }
     var naming by rememberSaveable { mutableStateOf<String?>(null) }
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
-    // Every note is said once, also after the phone was turned.
-    var said by rememberSaveable { mutableStateOf(screen.note?.n ?: 0L) }
-    LaunchedEffect(screen.note) {
-        val n = screen.note?.takeIf { it.n > said } ?: return@LaunchedEffect
-        said = n.n
-        if (n.bad) haptics.failure()
-        snack.currentSnackbarData?.dismiss()
-        snack.showSnackbar(n.text, duration = if (n.bad) SnackbarDuration.Long else SnackbarDuration.Short)
-    }
     Scaffold(
-        topBar = { TopAppBar({ Text("Breeze") }) },
+        topBar = {
+            TopAppBar({ Text("Breeze") }, actions = {
+                IconButton({ way.to("programs") }) { Icon(Icons.Rounded.Schedule, stringResource(R.string.programs_title)) }
+                IconButton({ way.to("settings") }) { Icon(Icons.Rounded.Settings, stringResource(R.string.settings_title)) }
+            })
+        },
         snackbarHost = { SnackbarHost(snack) },
     ) { edges ->
         Column(Modifier.fillMaxSize().padding(edges)) {
             Lost(screen.lost)
             // What was last time, for the moment until it is known what is;
             // if that lasts, it fades, so that nobody takes it for now.
-            val fade by animateFloatAsState(if (screen.stale) .55f else 1f, tween(500, if (screen.stale) 900 else 0), label = "stale")
+            val fade by animateFloatAsState(if (screen.stale && screen.units.isNotEmpty()) .55f else 1f, tween(500, if (screen.stale) 3_000 else 0), label = "stale")
             Box(Modifier.weight(1f).alpha(fade)) {
-                if (screen.units.isEmpty()) Nothing(screen.stale)
+                if (screen.units.isEmpty()) { if (screen.stale) LoadingCat(stringResource(R.string.home_reaching_server)) else Nothing() }
                 else Pager(screen, { timing = it.id }, { naming = it.id }, { removing = it.id })
             }
         }
@@ -125,8 +121,8 @@ private fun Lost(why: String?) {
 }
 
 @Composable
-private fun Nothing(stale: Boolean) = Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-    Text(stringResource(if (stale) R.string.home_reaching_server else R.string.home_no_units), style = MaterialTheme.typography.bodyLarge)
+private fun Nothing() = Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+    Text(stringResource(R.string.home_no_units), style = MaterialTheme.typography.bodyLarge)
 }
 
 @Composable

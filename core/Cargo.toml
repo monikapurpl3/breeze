@@ -14,7 +14,7 @@ crate-type = ["cdylib"]
 # core/.cargo/config.toml, which git ignores:
 #   [patch."https://github.com/monikapurpl3/breeze-core-native"]
 #   breeze-app = { path = "../../breeze-core-native/crates/breeze-app" }
-breeze-app = { git = "https://github.com/monikapurpl3/breeze-core-native", rev = "710f93cdafa21bbb43027ecb4a5ca643ff4f887f" }
+breeze-app = { git = "https://github.com/monikapurpl3/breeze-core-native", rev = "9b6da6a9127190f27901ad3dab853bc1634cdc62" }
 jni = "0.21"
 serde_json = "1"
 

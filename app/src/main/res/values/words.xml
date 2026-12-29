@@ -810,4 +810,26 @@
     <string name="app_repair_body">The phone gets a new code. The login it has now stays good until the new one is approved.</string>
     <string name="app_legalese">AGPL-3.0-or-later. A client for a Breeze Core server of your own. This phone signs in with keys that never leave it.</string>
     <string name="app_back">Back</string>
+    <string name="app_auth_v3">v3 — both sides prove who they are with post-quantum keys that never leave them</string>
+    <string name="app_devices_hint">The phones and browsers that may control this household</string>
+    <string name="app_this_one">this phone</string>
+    <string name="app_devices">Devices</string>
+    <string name="app_let_in">Let a device in</string>
+    <string name="app_let_in_hint">Type the code the new device shows.</string>
+    <string name="app_let_in_done">%1$s is in.</string>
+    <string name="app_let_in_wrong">No device is waiting with that code.</string>
+    <string name="app_only_at_home">This only works from the home network.</string>
+    <string name="app_last_seen">last seen %1$s</string>
+    <string name="app_never_seen">not seen since the server started</string>
+    <string name="app_old_login">old login (v%1$s)</string>
+    <string name="app_remove_device_title">Remove %1$s?</string>
+    <string name="app_remove_device_body">It is out at once, and has to be paired again to come back.</string>
+    <string name="app_token">Token (128 hex digits, optional)</string>
+    <string name="app_key">Key (64 hex digits, optional)</string>
+    <string name="app_needs_key">Needs a token and a key before it can be controlled.</string>
+    <string name="app_code">Code</string>
+    <string name="app_addresses_hint">Whichever answers first is used. Addresses at home are learned by themselves.</string>
+    <string name="app_wallpaper">Wallpaper</string>
+    <string name="app_latency_hint">How long the server takes to answer, measured every 15 seconds</string>
+    <string name="app_reset_body">Colours, display, vibration and cat facts go back to how the app ships. Servers and logins stay.</string>
 </resources>

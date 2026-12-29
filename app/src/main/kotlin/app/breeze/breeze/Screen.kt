@@ -16,7 +16,7 @@ enum class Look { System, Light, Dark }
 @Immutable data class Welcome(val url: String = "", val label: String = "", val busy: Boolean = false, val error: String? = null, val adding: Boolean = false)
 @Immutable data class Code(val code: String, val seconds: Long)
 @Immutable data class Note(val n: Long, val text: String, val bad: Boolean)
-@Immutable data class ServerRow(val id: String, val name: String, val url: String, val label: String, val login: Int, val active: Boolean)
+@Immutable data class ServerRow(val id: String, val name: String, val url: String, val urls: List<String>, val label: String, val login: Int, val active: Boolean)
 @Immutable data class Likes(
     val theme: Look = Look.System, val black: Boolean = false, val fahrenheit: Boolean = false, val beep: Boolean = false, val haptics: Boolean = true,
     val language: String? = null, val colour: Int? = null, val palette: String = "tonalSpot", val addresses: Boolean = false, val latency: Boolean = false,
@@ -36,13 +36,27 @@ enum class Look { System, Light, Dark }
     val off: PendingTimer?, val on: PendingTimer?,
 )
 
+/* What is only asked for when somebody looks: breeze_app::Asked. */
+
+@Immutable data class Found(val ip: String, val ssid: String, val known: Boolean)
+@Immutable data class Scan(val busy: Boolean, val found: List<Found>, val error: String?, val adding: Boolean)
+@Immutable data class DeviceRow(val id: String, val label: String, val login: Int, val seen: Long?, val me: Boolean)
+@Immutable data class Devices(val busy: Boolean, val all: List<DeviceRow>, val error: String?)
+@Immutable data class Facts(val title: String, val lines: List<Pair<String, String>>)
+@Immutable data class Report(val busy: Boolean, val all: List<Facts>, val raw: String, val error: String?)
+enum class Level { HEADING, PASSED, WARNING, FAILED, NOTE }
+@Immutable data class Check(val level: Level, val what: String, val how: String)
+@Immutable data class Checks(val busy: Boolean, val all: List<Check>)
+@Immutable data class Asked(val scan: Scan? = null, val devices: Devices? = null, val report: Report? = null, val checks: Checks? = null)
+
 @Immutable data class Screen(
     val stage: Stage = Stage.Starting, val welcome: Welcome = Welcome(), val code: Code? = null, val server: String = "",
     val stale: Boolean = true, val lost: String? = null, val units: List<Card> = emptyList(), val seen: String? = null,
-    val note: Note? = null, val programs: List<ProgramRow> = emptyList(), val saved: Long = 0, val servers: List<ServerRow> = emptyList(), val likes: Likes = Likes(),
+    val note: Note? = null, val programs: List<ProgramRow> = emptyList(), val saved: Long = 0, val servers: List<ServerRow> = emptyList(), val asked: Asked = Asked(), val took: Long? = null, val likes: Likes = Likes(),
 )
 
 private fun JSONObject.text(k: String): String? = if (isNull(k)) null else getString(k)
+private fun JSONObject.texts(k: String): List<String> = getJSONArray(k).let { a -> List(a.length()) { a.getString(it) } }
 private fun JSONObject.number(k: String): Double? = if (isNull(k)) null else getDouble(k)
 private fun <T> JSONObject.one(k: String, f: (JSONObject) -> T): T? = if (isNull(k)) null else f(getJSONObject(k))
 internal fun <T> JSONArray.each(f: (JSONObject) -> T): List<T> = List(length()) { f(getJSONObject(it)) }
@@ -53,7 +67,7 @@ private fun likes(o: JSONObject) = Likes(
     when (o.getString("theme")) { "light" -> Look.Light; "dark" -> Look.Dark; else -> Look.System },
     o.getBoolean("black"), o.getBoolean("fahrenheit"), o.getBoolean("beep"), o.getBoolean("haptics"),
     o.text("language"), if (o.isNull("colour")) null else o.getInt("colour"), o.getString("palette"), o.getBoolean("addresses"), o.getBoolean("latency"),
-    o.getJSONArray("cat_facts").let { a -> List(a.length()) { a.getString(it) } }, o.getBoolean("usual_cat_facts"),
+    o.texts("cat_facts"), o.getBoolean("usual_cat_facts"),
 )
 
 private fun card(o: JSONObject) = Card(
@@ -63,6 +77,13 @@ private fun card(o: JSONObject) = Card(
     o.getJSONArray("modes").let { a -> List(a.length()) { mode(a.getString(it)) } },
     o.getBoolean("has_eco"), o.getBoolean("has_turbo"), o.getBoolean("has_vertical"), o.getBoolean("has_horizontal"),
     o.one("off_timer", ::timer), o.one("on_timer", ::timer),
+)
+
+private fun asked(o: JSONObject) = Asked(
+    o.one("scan") { s -> Scan(s.getBoolean("busy"), s.getJSONArray("found").each { Found(it.getString("ip"), it.getString("ssid"), it.getBoolean("known")) }, s.text("error"), s.getBoolean("adding")) },
+    o.one("devices") { d -> Devices(d.getBoolean("busy"), d.getJSONArray("all").each { DeviceRow(it.getString("id"), it.getString("label"), it.getInt("login"), if (it.isNull("seen")) null else it.getLong("seen"), it.getBoolean("me")) }, d.text("error")) },
+    o.one("report") { r -> Report(r.getBoolean("busy"), r.getJSONArray("all").each { s -> Facts(s.getString("title"), s.getJSONArray("lines").each { it.getString("what") to it.getString("how") }) }, r.getString("raw"), r.text("error")) },
+    o.one("checks") { c -> Checks(c.getBoolean("busy"), c.getJSONArray("all").each { Check(Level.valueOf(it.getString("level").uppercase()), it.getString("what"), it.getString("how")) }) },
 )
 
 fun readScreen(bytes: ByteArray): Screen {
@@ -75,7 +96,8 @@ fun readScreen(bytes: ByteArray): Screen {
         o.getJSONArray("units").each(::card), o.text("seen"),
         o.one("note") { Note(it.getLong("n"), it.getString("text"), it.getBoolean("bad")) },
         o.getJSONArray("programs").each { ProgramRow(readProgram(it.getJSONObject("program")), it.getString("what"), it.getString("units")) }, o.getLong("saved"),
-        o.getJSONArray("servers").each { ServerRow(it.getString("id"), it.getString("name"), it.getString("url"), it.getString("label"), it.getInt("login"), it.getBoolean("active")) },
+        o.getJSONArray("servers").each { ServerRow(it.getString("id"), it.getString("name"), it.getString("url"), it.texts("urls"), it.getString("label"), it.getInt("login"), it.getBoolean("active")) },
+        asked(o.getJSONObject("asked")), if (o.isNull("took")) null else o.getLong("took"),
         likes(o.getJSONObject("likes")),
     )
 }

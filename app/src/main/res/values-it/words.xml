@@ -811,4 +811,26 @@
     <string name="app_repair_body">Il telefono riceve un nuovo codice. L’accesso attuale resta valido finché il nuovo non viene approvato.</string>
     <string name="app_legalese">AGPL-3.0-or-later. Un client per il tuo server Breeze Core. Questo telefono accede con chiavi che non lo lasciano mai.</string>
     <string name="app_back">Indietro</string>
+    <string name="app_auth_v3">v3 — entrambe le parti si identificano con chiavi post-quantistiche che non le lasciano mai</string>
+    <string name="app_devices_hint">I telefoni e i browser che possono controllare questa casa</string>
+    <string name="app_this_one">questo telefono</string>
+    <string name="app_devices">Dispositivi</string>
+    <string name="app_let_in">Fai entrare un dispositivo</string>
+    <string name="app_let_in_hint">Scrivi il codice mostrato dal nuovo dispositivo.</string>
+    <string name="app_let_in_done">%1$s è entrato.</string>
+    <string name="app_let_in_wrong">Nessun dispositivo aspetta con quel codice.</string>
+    <string name="app_only_at_home">Funziona solo dalla rete di casa.</string>
+    <string name="app_last_seen">visto l\'ultima volta %1$s</string>
+    <string name="app_never_seen">non visto da quando il server è partito</string>
+    <string name="app_old_login">vecchio accesso (v%1$s)</string>
+    <string name="app_remove_device_title">Rimuovere %1$s?</string>
+    <string name="app_remove_device_body">Perde subito l\'accesso e dovrà essere abbinato di nuovo.</string>
+    <string name="app_token">Token (128 cifre esadecimali, facoltativo)</string>
+    <string name="app_key">Chiave (64 cifre esadecimali, facoltativa)</string>
+    <string name="app_needs_key">Servono un token e una chiave prima di poterlo comandare.</string>
+    <string name="app_code">Codice</string>
+    <string name="app_addresses_hint">Si usa il primo che risponde. Gli indirizzi di casa si imparano da soli.</string>
+    <string name="app_wallpaper">Sfondo</string>
+    <string name="app_latency_hint">Quanto impiega il server a rispondere, misurato ogni 15 secondi</string>
+    <string name="app_reset_body">Colori, schermo, vibrazione e curiosità sui gatti tornano come all’inizio. Server e accessi restano.</string>
 </resources>

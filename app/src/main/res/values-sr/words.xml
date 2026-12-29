@@ -836,4 +836,26 @@
     <string name="app_repair_body">Телефон добија нови кôд. Пријава коју сада има важи док се нова не одобри.</string>
     <string name="app_legalese">AGPL-3.0-or-later. Клијент за ваш сопствени сервер Breeze Core. Овај телефон се пријављује кључевима који га никада не напуштају.</string>
     <string name="app_back">Назад</string>
+    <string name="app_auth_v3">v3 — обе стране се доказују постквантним кључевима који их никада не напуштају</string>
+    <string name="app_devices_hint">Телефони и прегледачи који смеју да управљају овим домаћинством</string>
+    <string name="app_this_one">овај телефон</string>
+    <string name="app_devices">Уређаји</string>
+    <string name="app_let_in">Пусти уређај</string>
+    <string name="app_let_in_hint">Упиши код који приказује нови уређај.</string>
+    <string name="app_let_in_done">%1$s је сада упарен.</string>
+    <string name="app_let_in_wrong">Ниједан уређај не чека са тим кодом.</string>
+    <string name="app_only_at_home">Ово ради само из кућне мреже.</string>
+    <string name="app_last_seen">последњи пут виђен %1$s</string>
+    <string name="app_never_seen">није виђен откад је сервер покренут</string>
+    <string name="app_old_login">стара пријава (v%1$s)</string>
+    <string name="app_remove_device_title">Уклонити %1$s?</string>
+    <string name="app_remove_device_body">Одмах губи приступ и мора поново да се упари да би се вратио.</string>
+    <string name="app_token">Токен (128 хексадецималних цифара, необавезно)</string>
+    <string name="app_key">Кључ (64 хексадецималне цифре, необавезно)</string>
+    <string name="app_needs_key">Треба му токен и кључ пре него што се њиме може управљати.</string>
+    <string name="app_code">Код</string>
+    <string name="app_addresses_hint">Користи се она која се прва јави. Адресе код куће науче се саме.</string>
+    <string name="app_wallpaper">Позадина</string>
+    <string name="app_latency_hint">Колико дуго сервер одговара, мерено сваких 15 секунди</string>
+    <string name="app_reset_body">Боје, приказ, вибрација и чињенице о мачкама враћају се на почетне. Сервери и пријаве остају.</string>
 </resources>

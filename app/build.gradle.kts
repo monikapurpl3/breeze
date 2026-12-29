@@ -63,6 +63,10 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     implementation("androidx.activity:activity-compose:1.13.1")
+    // A palette from a colour of one's own.
+    implementation("com.materialkolor:material-kolor:5.0.1")
+    // Only to know where a phone folds.
+    implementation("androidx.window:window:1.5.1")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 }
 

@@ -811,4 +811,26 @@
     <string name="app_repair_body">Le téléphone reçoit un nouveau code. Sa connexion actuelle reste valable jusqu’à l’approbation de la nouvelle.</string>
     <string name="app_legalese">AGPL-3.0-or-later. Un client pour votre propre serveur Breeze Core. Ce téléphone se connecte avec des clés qui ne le quittent jamais.</string>
     <string name="app_back">Retour</string>
+    <string name="app_auth_v3">v3 — les deux côtés prouvent leur identité avec des clés post-quantiques qui ne les quittent jamais</string>
+    <string name="app_devices_hint">Les téléphones et navigateurs autorisés à piloter ce foyer</string>
+    <string name="app_this_one">ce téléphone</string>
+    <string name="app_devices">Appareils</string>
+    <string name="app_let_in">Autoriser un appareil</string>
+    <string name="app_let_in_hint">Saisissez le code affiché sur le nouvel appareil.</string>
+    <string name="app_let_in_done">%1$s est autorisé.</string>
+    <string name="app_let_in_wrong">Aucun appareil n\'attend avec ce code.</string>
+    <string name="app_only_at_home">Cela ne fonctionne que depuis le réseau de la maison.</string>
+    <string name="app_last_seen">vu pour la dernière fois %1$s</string>
+    <string name="app_never_seen">pas vu depuis le démarrage du serveur</string>
+    <string name="app_old_login">ancienne connexion (v%1$s)</string>
+    <string name="app_remove_device_title">Retirer %1$s ?</string>
+    <string name="app_remove_device_body">Il est exclu immédiatement et devra être appairé de nouveau.</string>
+    <string name="app_token">Jeton (128 chiffres hexadécimaux, facultatif)</string>
+    <string name="app_key">Clé (64 chiffres hexadécimaux, facultatif)</string>
+    <string name="app_needs_key">Il lui faut un jeton et une clé avant de pouvoir être commandé.</string>
+    <string name="app_code">Code</string>
+    <string name="app_addresses_hint">La première qui répond est utilisée. Les adresses à la maison s’apprennent toutes seules.</string>
+    <string name="app_wallpaper">Fond d’écran</string>
+    <string name="app_latency_hint">Le temps de réponse du serveur, mesuré toutes les 15 secondes</string>
+    <string name="app_reset_body">Couleurs, affichage, vibrations et faits sur les chats reviennent à leur état d’origine. Serveurs et connexions restent.</string>
 </resources>

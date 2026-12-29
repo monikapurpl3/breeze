@@ -22,6 +22,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import app.breeze.breeze.Likes
 import app.breeze.breeze.Look
 import app.breeze.breeze.Mode
+import com.materialkolor.PaletteStyle
+import com.materialkolor.dynamicColorScheme
 import java.util.Locale
 
 val LocalHaptics = staticCompositionLocalOf<Haptics> { error("no haptics") }
@@ -54,12 +56,19 @@ fun BreezeTheme(likes: Likes, content: @Composable () -> Unit) {
     val isDark = when (likes.theme) { Look.System -> isSystemInDarkTheme(); Look.Light -> false; Look.Dark -> true }
     val context = LocalContext.current
     val haptics = remember { Haptics(context.applicationContext) }.also { it.on = likes.haptics }
+    val own = likes.colour?.let { c -> remember(c, likes.palette, isDark) { dynamicColorScheme(Color(c or 0xFF000000.toInt()), isDark, style = paletteOf(likes.palette)) } }
     val scheme = when {
+        own != null -> own
         Build.VERSION.SDK_INT >= 31 -> if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         else -> if (isDark) dark else light
     }.let { if (isDark && likes.black) it.onBlack() else it }
     MaterialTheme(scheme) { CompositionLocalProvider(LocalHaptics provides haptics, LocalLikes provides likes, content = content) }
 }
+
+/** Material's ways to make a palette of a colour, by the names 2.x kept them under. */
+val palettes = listOf("tonalSpot" to PaletteStyle.TonalSpot, "vibrant" to PaletteStyle.Vibrant, "expressive" to PaletteStyle.Expressive, "content" to PaletteStyle.Content, "fidelity" to PaletteStyle.Fidelity,
+    "rainbow" to PaletteStyle.Rainbow, "fruitSalad" to PaletteStyle.FruitSalad, "neutral" to PaletteStyle.Neutral, "monochrome" to PaletteStyle.Monochrome)
+private fun paletteOf(name: String) = palettes.find { it.first == name }?.second ?: PaletteStyle.TonalSpot
 
 val ColorScheme.isDark get() = surface.luminance() < .5f
 

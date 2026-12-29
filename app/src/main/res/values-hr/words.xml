@@ -836,4 +836,26 @@
     <string name="app_repair_body">Telefon dobiva novi kôd. Prijava koju sada ima vrijedi dok se nova ne odobri.</string>
     <string name="app_legalese">AGPL-3.0-or-later. Klijent za vaš vlastiti poslužitelj Breeze Core. Ovaj se telefon prijavljuje ključevima koji ga nikad ne napuštaju.</string>
     <string name="app_back">Natrag</string>
+    <string name="app_auth_v3">v3 — obje se strane dokazuju postkvantnim ključevima koji ih nikad ne napuštaju</string>
+    <string name="app_devices_hint">Telefoni i preglednici koji smiju upravljati ovim kućanstvom</string>
+    <string name="app_this_one">ovaj telefon</string>
+    <string name="app_devices">Uređaji</string>
+    <string name="app_let_in">Pusti uređaj</string>
+    <string name="app_let_in_hint">Upiši kod koji prikazuje novi uređaj.</string>
+    <string name="app_let_in_done">%1$s je sada uparen.</string>
+    <string name="app_let_in_wrong">Nijedan uređaj ne čeka s tim kodom.</string>
+    <string name="app_only_at_home">Ovo radi samo iz kućne mreže.</string>
+    <string name="app_last_seen">zadnji put viđen %1$s</string>
+    <string name="app_never_seen">nije viđen otkad je poslužitelj pokrenut</string>
+    <string name="app_old_login">stara prijava (v%1$s)</string>
+    <string name="app_remove_device_title">Ukloniti %1$s?</string>
+    <string name="app_remove_device_body">Odmah gubi pristup i mora se ponovno upariti da bi se vratio.</string>
+    <string name="app_token">Token (128 heksadecimalnih znamenki, neobavezno)</string>
+    <string name="app_key">Ključ (64 heksadecimalne znamenke, neobavezno)</string>
+    <string name="app_needs_key">Treba token i ključ prije nego što se njime može upravljati.</string>
+    <string name="app_code">Kod</string>
+    <string name="app_addresses_hint">Koristi se ona koja se prva javi. Adrese kod kuće nauče se same.</string>
+    <string name="app_wallpaper">Pozadina</string>
+    <string name="app_latency_hint">Koliko dugo poslužitelj odgovara, mjereno svakih 15 sekundi</string>
+    <string name="app_reset_body">Boje, prikaz, vibracija i činjenice o mačkama vraćaju se na početne. Poslužitelji i prijave ostaju.</string>
 </resources>

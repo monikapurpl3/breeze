@@ -16,17 +16,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AddCircleOutline
+import androidx.compose.material.icons.rounded.AddLink
 import androidx.compose.material.icons.rounded.Brightness6
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Smartphone
@@ -50,6 +55,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,7 +67,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.breeze.breeze.Breeze
 import app.breeze.breeze.Look
@@ -98,6 +109,7 @@ fun SettingsPage(screen: Screen) {
             val more = if (screen.servers.size > 1) "\n" + pluralStringResource(R.plurals.settings_servers_saved, screen.servers.size, screen.servers.size) else ""
             Line(Icons.Rounded.Dns, stringResource(R.string.settings_server), (here?.let { if (it.name in it.url) it.url else "${it.name}\n${it.url}" } ?: "–") + more, onClick = { way.to("servers") }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) }
             Line(Icons.Rounded.Smartphone, stringResource(R.string.settings_this_device), here?.label)
+            Line(Icons.Rounded.Devices, stringResource(R.string.app_devices), stringResource(R.string.app_devices_hint), onClick = { way.to("devices") }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) }
         }
         Heading(stringResource(R.string.settings_display), Modifier.padding(start = 6.dp, top = 8.dp))
         Section(inside = none) {
@@ -126,7 +138,7 @@ fun SettingsPage(screen: Screen) {
             Line(Icons.Rounded.SwapHoriz, stringResource(R.string.settings_forget_server), stringResource(R.string.settings_forget_server_hint), ink = MaterialTheme.colorScheme.error, onClick = { asking = "forget" })
         }
         Section(inside = none) {
-            Line(Icons.Rounded.Info, "Breeze", app.breeze.breeze.version(context))
+            Seven({ way.to("nerd") }) { onTap -> Line(Icons.Rounded.Info, "Breeze", app.breeze.breeze.version(context), onClick = onTap) }
             Line(Icons.Rounded.Description, stringResource(R.string.settings_licences), stringResource(R.string.settings_licences_hint), onClick = { way.to("licences") })
         }
     }
@@ -147,12 +159,31 @@ fun SettingsPage(screen: Screen) {
     }
 }
 
+/** Seven taps, one soon after the other, and a word when it gets close. */
+@Composable
+private fun Seven(onDone: () -> Unit, line: @Composable (() -> Unit) -> Unit) {
+    val haptics = LocalHaptics.current
+    var n by remember { mutableIntStateOf(0) }
+    var last by remember { mutableLongStateOf(0) }
+    Column {
+        line {
+            val now = System.currentTimeMillis()
+            n = if (now - last > 2_000) 1 else n + 1
+            last = now
+            if (n >= 7) { n = 0; haptics.success(); onDone() } else if (n >= 4) haptics.tick()
+        }
+        if (n >= 4) Text(if (n == 6) stringResource(R.string.settings_nerd_one_more_tap) else pluralStringResource(R.plurals.settings_nerd_taps_left, 7 - n, 7 - n),
+            Modifier.padding(start = 58.dp, end = 18.dp, bottom = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }, MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
 @Composable
 fun ServersPage(screen: Screen) {
     val way = LocalWay.current
     val haptics = LocalHaptics.current
     var naming by rememberSaveable { mutableStateOf<String?>(null) }
     var forgetting by rememberSaveable { mutableStateOf<String?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     Page(stringResource(R.string.servers_title), screen) {
         Section(inside = PaddingValues(vertical = 8.dp)) {
             if (screen.servers.isEmpty()) Text(stringResource(R.string.servers_empty), Modifier.padding(18.dp))
@@ -161,6 +192,21 @@ fun ServersPage(screen: Screen) {
         Section(inside = PaddingValues(vertical = 8.dp)) {
             Line(Icons.Rounded.AddCircleOutline, stringResource(R.string.servers_add), stringResource(R.string.servers_add_hint), onClick = { way.home(); Breeze.act("add_server") })
         }
+        screen.servers.find { it.active }?.let { s ->
+            Section(stringResource(R.string.internal_connection), inside = PaddingValues(vertical = 14.dp)) {
+                Line(Icons.Rounded.Dns, stringResource(R.string.internal_main_address), s.url)
+                for (u in s.urls.drop(1)) Line(Icons.Rounded.Link, u) {
+                    IconButton({ haptics.select(); Breeze.serverAt(s.id, s.urls - u) }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.internal_fallback_remove, u)) }
+                }
+                Line(Icons.Rounded.AddLink, stringResource(R.string.internal_add_fallback), stringResource(R.string.app_addresses_hint), onClick = { adding = true })
+            }
+        }
+    }
+    screen.servers.find { it.active && adding }?.let { s ->
+        var url by rememberSaveable { mutableStateOf("") }
+        AlertDialog({ adding = false }, { Button({ Breeze.serverAt(s.id, s.urls + url.trim()); adding = false }, enabled = url.isNotBlank()) { Text(stringResource(R.string.action_add)) } },
+            dismissButton = { TextButton({ adding = false }) { Text(stringResource(R.string.action_cancel)) } }, title = { Text(stringResource(R.string.internal_fallback_dialog_title)) },
+            text = { OutlinedTextField(url, { url = it }, label = { Text(stringResource(R.string.internal_address_label)) }, supportingText = { Text(stringResource(R.string.internal_address_hint)) }, singleLine = true, shape = RoundedCornerShape(16.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false)) })
     }
     screen.servers.find { it.id == naming }?.let { s ->
         var name by rememberSaveable(s.id) { mutableStateOf(s.name) }

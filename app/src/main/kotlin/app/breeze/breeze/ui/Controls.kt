@@ -232,10 +232,14 @@ fun Extras(eco: Boolean, turbo: Boolean, hasEco: Boolean, hasTurbo: Boolean, ena
     val haptics = LocalHaptics.current
     @Composable
     fun extra(icon: ImageVector, text: String, on: Boolean, tone: Color, modifier: Modifier, set: (Boolean) -> Unit) = Tile(on, tone, enabled, { haptics.select(); set(it) }, modifier) { ink ->
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            Box(Modifier.size(38.dp).background(ink.copy(alpha = .15f), CircleShape), Alignment.Center) { Icon(icon, null, Modifier.size(22.dp), ink) }
-            Text(text, Modifier.weight(1f), ink, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-            Knob(on, ink)
+        BoxWithConstraints {
+            // Where it is narrow, the word is what has to stay.
+            val narrow = maxWidth < 165.dp
+            Row(Modifier.fillMaxWidth().padding(horizontal = if (narrow) 13.dp else 16.dp), Arrangement.spacedBy(if (narrow) 8.dp else 12.dp), Alignment.CenterVertically) {
+                Box(if (narrow) Modifier else Modifier.size(38.dp).background(ink.copy(alpha = .15f), CircleShape), Alignment.Center) { Icon(icon, null, Modifier.size(22.dp), ink) }
+                Text(text, Modifier.weight(1f), ink, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Knob(on, ink)
+            }
         }
     }
     if (!hasEco && !hasTurbo) return

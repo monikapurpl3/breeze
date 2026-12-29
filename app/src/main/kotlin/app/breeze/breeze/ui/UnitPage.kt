@@ -58,6 +58,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,6 +86,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -96,41 +98,54 @@ import app.breeze.breeze.Mode
 import app.breeze.breeze.PendingTimer
 import app.breeze.breeze.R
 
-/** One unit, filling the screen. It scrolls only where it does not fit. */
+/** One unit, filling the space there is. It scrolls only where it does not fit. */
 @Composable
 fun UnitPage(card: Card, onTimer: () -> Unit, onRename: () -> Unit, onRemove: () -> Unit, modifier: Modifier = Modifier) {
     val tone by animateColorAsState(toneOf(card.mode), give(), label = "tone")
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize(), Alignment.TopCenter) {
         val sideways = maxWidth >= 560.dp && maxWidth > maxHeight * 1.15f
-        val side = if (sideways) 28.dp else 20.dp
-        val large = LocalDensity.current.fontScale > 1.1f
-        Column(Modifier.fillMaxSize().padding(horizontal = side)) {
-            Header(card, tone, onTimer, onRename, onRemove)
-            AnimatedVisibility(!card.online) {
-                Text(stringResource(R.string.unit_offline_note), Modifier.padding(start = 22.dp).semantics { liveRegion = LiveRegionMode.Polite }, MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            }
-            if (sideways) Row(Modifier.fillMaxSize().padding(bottom = 8.dp), Arrangement.spacedBy(28.dp)) {
-                Column(Modifier.weight(1f).fillMaxHeight()) {
-                    Hero(card, tone, Modifier.weight(1f))
-                    Spacer(Modifier.height(12.dp))
-                    Extras(card.eco, card.turbo, card.hasEco, card.hasTurbo, card.online, { Breeze.control(card.id, "eco" to it) }) { Breeze.control(card.id, "turbo" to it) }
+        // On a tablet everything is a size larger, and not only further apart.
+        val room = if (sideways) minOf(maxWidth / 720.dp, maxHeight / 430.dp) else minOf(maxWidth / 430.dp, maxHeight / 680.dp)
+        val density = LocalDensity.current
+        val large = density.fontScale > 1.1f
+        CompositionLocalProvider(LocalDensity provides Density(density.density * room.coerceIn(1f, 1.4f), density.fontScale)) {
+            Column(Modifier.widthIn(max = if (sideways) 1100.dp else 620.dp).fillMaxHeight().padding(horizontal = if (sideways) 26.dp else 20.dp)) {
+                Header(card, tone, onTimer, onRename, onRemove)
+                AnimatedVisibility(!card.online) {
+                    Text(stringResource(R.string.unit_offline_note), Modifier.padding(start = 22.dp).semantics { liveRegion = LiveRegionMode.Polite }, MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
-                    Controls(card, tone)
-                }
-            } else BoxWithConstraints(Modifier.weight(1f)) {
-                // The number takes whatever is left over; if that is too
-                // little, the page is as long as it has to be.
-                val fits = maxHeight >= 540.dp && !large
-                val page = if (fits) Modifier.fillMaxSize() else Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                Column(page.padding(bottom = 6.dp)) {
-                    Hero(card, tone, if (fits) Modifier.weight(1f) else Modifier.height(if (large) 270.dp else 230.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { Controls(card, tone) }
-                    Spacer(Modifier.height(10.dp))
-                    Extras(card.eco, card.turbo, card.hasEco, card.hasTurbo, card.online, { Breeze.control(card.id, "eco" to it) }) { Breeze.control(card.id, "turbo" to it) }
-                }
+                BoxWithConstraints(Modifier.weight(1f)) { if (sideways) Sideways(card, tone, maxHeight >= 330.dp && !large, large) else Upright(card, tone, maxHeight, large) }
             }
         }
+    }
+}
+
+@Composable
+private fun Eco(card: Card) = Extras(card.eco, card.turbo, card.hasEco, card.hasTurbo, card.online, { Breeze.control(card.id, "eco" to it) }) { Breeze.control(card.id, "turbo" to it) }
+
+/** The number takes whatever is left over; if that is too little, the page is as long as it has to be. */
+@Composable
+private fun Upright(card: Card, tone: Color, height: Dp, large: Boolean) {
+    val fits = height >= 500.dp && !large
+    val apart = if (height < 580.dp) 10.dp else 16.dp
+    Column((if (fits) Modifier.fillMaxSize() else Modifier.fillMaxWidth().verticalScroll(rememberScrollState())).padding(bottom = 6.dp)) {
+        Hero(card, tone, if (fits) Modifier.weight(1f) else Modifier.height(if (large) 270.dp else 230.dp), if (fits) apart else 16.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(apart)) { Controls(card, tone) }
+        Spacer(Modifier.height(10.dp))
+        Eco(card)
+    }
+}
+
+/** How warm on the left, and how on the right. */
+@Composable
+private fun Sideways(card: Card, tone: Color, roomy: Boolean, large: Boolean) = Row(Modifier.fillMaxSize().padding(bottom = 6.dp), Arrangement.spacedBy(28.dp)) {
+    Column(Modifier.weight(1f).fillMaxHeight().then(if (large) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
+        Hero(card, tone, if (large) Modifier.height(270.dp) else Modifier.weight(1f))
+        if (roomy) Eco(card)
+    }
+    Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), Arrangement.spacedBy(14.dp, if (roomy) Alignment.CenterVertically else Alignment.Top)) {
+        Controls(card, tone)
+        if (!roomy) Eco(card)
     }
 }
 
@@ -146,7 +161,10 @@ private fun Header(card: Card, tone: Color, onTimer: () -> Unit, onRename: () ->
             if (card.busy) CircularProgressIndicator(Modifier.size(14.dp), tone, 2.dp)
             else Box(Modifier.size(10.dp).background(if (card.online) tone else scheme.error, CircleShape))
         }
-        Text(card.name, Modifier.weight(1f).semantics { heading() }, scheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(card.name, Modifier.semantics { heading() }, scheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (LocalLikes.current.addresses) Text(card.ip, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+        }
         TimerButton(card, tone, onTimer)
         Power(card.power, card.name, card.online) { Breeze.control(card.id, "power_state" to it) }
         Box {
@@ -192,7 +210,7 @@ private fun Controls(card: Card, tone: Color) {
 // ---- the temperature --------------------------------------------------------------------
 
 @Composable
-private fun Hero(card: Card, tone: Color, modifier: Modifier = Modifier) {
+private fun Hero(card: Card, tone: Color, modifier: Modifier = Modifier, apart: Dp = 16.dp) {
     val scheme = MaterialTheme.colorScheme
     // While a finger is on it, it is the finger's.
     var held by remember { mutableStateOf<Double?>(null) }
@@ -224,9 +242,9 @@ private fun Hero(card: Card, tone: Color, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(7.dp))
             ClimateBar(card.indoor, card.outdoor, shown, tone)
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(apart - 2.dp))
         Temperature(shown, tone, card.online, { hold(it) }, ::done, Modifier.widthIn(max = 520.dp))
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(apart + 2.dp))
     }
 }
 

@@ -21,11 +21,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import app.breeze.breeze.ui.AddPage
 import app.breeze.breeze.ui.BreezeTheme
+import app.breeze.breeze.ui.ChecksPage
+import app.breeze.breeze.ui.DevicesPage
 import app.breeze.breeze.ui.Home
 import app.breeze.breeze.ui.LicencesPage
 import app.breeze.breeze.ui.LocalWay
 import app.breeze.breeze.ui.Pages
+import app.breeze.breeze.ui.NerdPage
 import app.breeze.breeze.ui.PairingPage
 import app.breeze.breeze.ui.ProgramPage
 import app.breeze.breeze.ui.ProgramsPage
@@ -77,6 +81,10 @@ class MainActivity : ComponentActivity() {
                                         "program" -> ProgramPage(screen, page.substringAfter('/'))
                                         "settings" -> SettingsPage(screen)
                                         "servers" -> ServersPage(screen)
+                                        "add" -> AddPage(screen)
+                                        "devices" -> DevicesPage(screen)
+                                        "checks" -> ChecksPage(screen)
+                                        "nerd" -> NerdPage(screen)
                                         "licences" -> LicencesPage(screen)
                                         else -> Home(screen)
                                     }

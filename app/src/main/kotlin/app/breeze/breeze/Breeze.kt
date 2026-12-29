@@ -72,5 +72,6 @@ object Breeze {
     fun onAt(unit: String, days: Int, at: String) =
         act("timer", "unit" to unit, "choice" to JSONObject().put("on", JSONObject().put("days", days).put("at", at)))
 
+    fun serverAt(id: String, urls: List<String>) = act("server_at", "id" to id, "urls" to JSONArray(urls))
     fun likes(l: Likes) = act("likes", "likes" to l.json())
 }

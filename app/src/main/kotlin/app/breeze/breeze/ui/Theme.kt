@@ -104,5 +104,5 @@ fun Color.readable(on: Color): Color {
 @Composable @ReadOnlyComposable
 fun degrees(celsius: Double): String {
     val t = if (LocalLikes.current.fahrenheit) celsius * 9 / 5 + 32 else celsius
-    return String.format(LocalConfiguration.current.locales[0] ?: Locale.getDefault(), "%.1f°", t)
+    return String.format(LocalConfiguration.current.locales[0] ?: Locale.ROOT, "%.1f°", t)
 }

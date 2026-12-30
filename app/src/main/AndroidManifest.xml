@@ -13,7 +13,8 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Breeze"
         android:allowBackup="false"
-        android:fullBackupContent="false">
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/nothing_leaves">
         <!-- The name it always had: home screens keep their icon by it. -->
         <activity
             android:name=".MainActivity"

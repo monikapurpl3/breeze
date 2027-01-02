@@ -741,8 +741,6 @@
     <string name="nerd_version">Verzija</string>
     <string name="nerd_package">Paket</string>
     <string name="nerd_platform">Platforma</string>
-    <string name="nerd_dart_sdk_constraint">Ograničenje Dart SDK-a</string>
-    <string name="nerd_flutter_constraint">Ograničenje Fluttera</string>
     <string name="nerd_server_url">URL poslužitelja</string>
     <string name="nerd_answering_now">Trenutačno odgovara</string>
     <string name="nerd_fallback_value">%1$s (rezervna adresa)</string>

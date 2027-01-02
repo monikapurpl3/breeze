@@ -715,8 +715,6 @@
     <string name="nerd_version">Version</string>
     <string name="nerd_package">Package</string>
     <string name="nerd_platform">Platform</string>
-    <string name="nerd_dart_sdk_constraint">Dart SDK constraint</string>
-    <string name="nerd_flutter_constraint">Flutter constraint</string>
     <string name="nerd_server_url">Server URL</string>
     <string name="nerd_answering_now">Answering now</string>
     <string name="nerd_fallback_value">%1$s (a fallback)</string>

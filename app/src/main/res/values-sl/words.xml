@@ -766,8 +766,6 @@
     <string name="nerd_version">Različica</string>
     <string name="nerd_package">Paket</string>
     <string name="nerd_platform">Platforma</string>
-    <string name="nerd_dart_sdk_constraint">Omejitev Dart SDK</string>
-    <string name="nerd_flutter_constraint">Omejitev Flutter</string>
     <string name="nerd_server_url">URL strežnika</string>
     <string name="nerd_answering_now">Trenutno odgovarja</string>
     <string name="nerd_fallback_value">%1$s (nadomestni naslov)</string>

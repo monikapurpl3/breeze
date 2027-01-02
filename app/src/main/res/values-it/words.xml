@@ -716,8 +716,6 @@
     <string name="nerd_version">Versione</string>
     <string name="nerd_package">Pacchetto</string>
     <string name="nerd_platform">Piattaforma</string>
-    <string name="nerd_dart_sdk_constraint">Vincolo SDK Dart</string>
-    <string name="nerd_flutter_constraint">Vincolo Flutter</string>
     <string name="nerd_server_url">URL del server</string>
     <string name="nerd_answering_now">Risponde ora</string>
     <string name="nerd_fallback_value">%1$s (indirizzo di riserva)</string>
